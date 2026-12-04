@@ -1110,7 +1110,9 @@
           "disponible": true,
           "destacado": false,
           "fabricacion_propia": true,
-          "imagenes": [],
+          "imagenes": [
+            "p34-1796395331618-ciqu.jpeg"
+          ],
           "fantasias": {}
         },
         {
