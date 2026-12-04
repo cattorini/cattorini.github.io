@@ -1448,6 +1448,30 @@
           "fabricacion_propia": true,
           "imagenes": [],
           "fantasias": {}
+        },
+        {
+          "id": 48,
+          "articulo": "2484",
+          "nombre": "Camisa manga corta. Cuadros",
+          "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color Azul marino y color marron. 100% Algodon\nElija su talle y vera colores disponibles.",
+          "precio_minorista": 92000,
+          "precio_mayorista": 34900,
+          "tipo_talle": "camisas confort",
+          "talles_disponibles": [
+            "40",
+            "42",
+            "44",
+            "48"
+          ],
+          "disponible": true,
+          "destacado": false,
+          "fabricacion_propia": true,
+          "imagenes": [],
+          "fantasias": {
+            "Marino": {
+              "tipo": "cuadro"
+            }
+          }
         }
       ]
     },
@@ -1662,7 +1686,7 @@
     "url_base": "https://cattorinioriginal.com"
   },
   "meta": {
-    "next_product_id": 48
+    "next_product_id": 49
   },
   "colores": [
     {
@@ -1739,6 +1763,11 @@
       "codigo": "21",
       "nombre": "Gris topo",
       "hex": "#4d4c4c"
+    },
+    {
+      "codigo": "38",
+      "nombre": "Marron",
+      "hex": "#51311f"
     }
   ]
 }
