@@ -1321,7 +1321,9 @@
           "disponible": true,
           "destacado": false,
           "fabricacion_propia": true,
-          "imagenes": [],
+          "imagenes": [
+            "p42-1796390000778-hg5v.jpeg"
+          ],
           "fantasias": {}
         }
       ]
