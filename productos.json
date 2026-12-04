@@ -1324,7 +1324,11 @@
           "imagenes": [
             "p42-1796390000778-hg5v.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {
+            "Azul Francia": {
+              "tipo": "cuadro"
+            }
+          }
         },
         {
           "id": 43,
@@ -1350,7 +1354,14 @@
             "p43-1796390707664-wtrq.jpeg",
             "p43-1796390712706-1dc1.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {
+            "Celeste": {
+              "tipo": "cuadro"
+            },
+            "Marino": {
+              "tipo": "cuadro"
+            }
+          }
         },
         {
           "id": 44,
@@ -1375,7 +1386,25 @@
           "imagenes": [
             "p44-1796391368349-5g8f.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {
+            "Celeste": {
+              "tipo": "cuadro"
+            }
+          }
+        },
+        {
+          "id": 45,
+          "articulo": "2475",
+          "nombre": "camisa manga corta. Estampada",
+          "descripcion": "Camisa Cattorini confort  manga corta cestampada. Color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
+          "precio_minorista": 99000,
+          "precio_mayorista": 38900,
+          "tipo_talle": "camisas confort",
+          "talles_disponibles": [],
+          "disponible": true,
+          "destacado": false,
+          "fabricacion_propia": true,
+          "imagenes": []
         }
       ]
     },
@@ -1590,7 +1619,7 @@
     "url_base": "https://cattorinioriginal.com"
   },
   "meta": {
-    "next_product_id": 45
+    "next_product_id": 46
   },
   "colores": [
     {
