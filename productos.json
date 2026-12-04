@@ -1551,6 +1551,7 @@
           "precio_mayorista": 28900,
           "tipo_talle": "camisas confort",
           "talles_disponibles": [
+            "40",
             "42",
             "44",
             "46"
@@ -1563,7 +1564,17 @@
             "p52-1796395905723-r6b8.jpeg",
             "p52-1796395923981-qfpt.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {
+            "Beige": {
+              "tipo": "raya"
+            },
+            "Negro": {
+              "tipo": "raya"
+            },
+            "Blanco": {
+              "tipo": "raya"
+            }
+          }
         }
       ]
     },
