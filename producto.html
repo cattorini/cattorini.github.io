@@ -567,7 +567,6 @@
     .delivery-toggle button.active {
       background: #0A0A0A; color: #FFF; border-color: #0A0A0A;
     }
-    .tel-ayuda { font-size: 0.72rem; color: #666; margin: -4px 0 8px; }
     .delivery-input {
       width: 100%; padding: 10px;
       border: 1px solid #E5E5E5;
@@ -758,9 +757,8 @@
 
       <label for="in-nombre" class="vh">Nombre y apellido</label>
       <input type="text" id="in-nombre" class="delivery-input" placeholder="Tu nombre y apellido" maxlength="80" autocomplete="name" />
-      <label for="in-telefono" class="vh">Celular o WhatsApp</label>
-      <input type="tel" id="in-telefono" class="delivery-input" placeholder="Celular o WhatsApp (ej: 2244 15 123456)" maxlength="25" autocomplete="tel" inputmode="tel" />
-      <p class="tel-ayuda" id="tel-ayuda">Lo usamos solo para avisarte de tu pedido.</p>
+      <label for="in-telefono" class="vh">WhatsApp o celular de contacto</label>
+      <input type="tel" id="in-telefono" class="delivery-input" placeholder="WhatsApp o celular de contacto" maxlength="25" autocomplete="tel" inputmode="tel" />
       <div id="envio-wrap" style="display:none;">
         <!-- Botón editar visible solo para mayoristas con datos pre-cargados -->
         <div id="envio-mayo-header" style="display:none;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.78rem;color:#666;">
@@ -1519,7 +1517,6 @@ function aplicarModoMayorista() {
 
     document.getElementById('in-nombre').style.display = 'none';
     document.getElementById('in-telefono').style.display = 'none';
-    document.getElementById('tel-ayuda').style.display = 'none';
     document.getElementById('in-nombre').value = data.nombre || '';
 
     document.getElementById('in-direccion').value = data.direccion || '';
@@ -1531,7 +1528,6 @@ function aplicarModoMayorista() {
     panel.style.display = 'none';
     document.getElementById('in-nombre').style.display = '';
     document.getElementById('in-telefono').style.display = '';
-    document.getElementById('tel-ayuda').style.display = '';
     document.getElementById('envio-mayo-header').style.display = 'none';
     aplicarReadonlyDireccion(false);
   }
