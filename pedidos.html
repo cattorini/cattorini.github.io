@@ -105,6 +105,9 @@
     .card-perfil.mayorista { background: #0A0A0A; color: #FFF; }
     .card-perfil.minorista { background: #F0F0F0; color: #333; }
     .card-cli { font-size: 0.85rem; margin-bottom: 4px; }
+    .card-tel { font-size: 0.78rem; color: #444; margin-top: 2px; }
+    .cli-contacto { font-size: 0.85rem; margin: 4px 0; }
+    .cli-contacto a { text-decoration: underline; }
     .card-total { font-weight: 500; font-size: 0.95rem; margin-top: 6px; }
     .card-modalidad { font-size: 0.72rem; color: #666; margin-top: 2px; }
     .card-pago { font-size: 0.68rem; letter-spacing: 0.04em; padding: 2px 7px; margin-top: 4px; display: inline-block; }
@@ -784,6 +787,13 @@ function mkCard(o) {
   cli.className = 'card-cli';
   cli.textContent = (o.cliente && o.cliente.nombre) || '(sin nombre)';
   c.appendChild(cli);
+  const tel = o.cliente && o.cliente.whatsapp;
+  if (tel) {
+    const t = document.createElement('div');
+    t.className = 'card-tel';
+    t.textContent = '📱 ' + window.CattCore.mostrarCelular(tel);
+    c.appendChild(t);
+  }
 
   const items = (o.items || []).length;
   const meta = document.createElement('div');
@@ -874,7 +884,23 @@ function showDetail(o) {
   addField('Nombre', cli.nombre);
   addField('Negocio', cli.negocio);
   addField('CUIT', cli.cuit);
-  addField('WhatsApp', cli.whatsapp);
+  if (cli.whatsapp) {
+    /* Contacto directo: WhatsApp con el pedido, o llamada. */
+    const r = document.createElement('div');
+    r.className = 'cli-contacto';
+    const l = document.createElement('span'); l.style.color = '#666'; l.textContent = 'Contacto: ';
+    const num = document.createElement('span'); num.textContent = window.CattCore.mostrarCelular(cli.whatsapp);
+    const digitos = String(cli.whatsapp).replace(/[^0-9]/g, '');
+    const wa = document.createElement('a');
+    wa.textContent = 'WhatsApp'; wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+    wa.href = window.CattCore.waLink(digitos, `Hola ${cli.nombre || ''}! Te escribimos de Cattorini por tu pedido ${trackCode(o)}.`);
+    const llamar = document.createElement('a');
+    llamar.textContent = 'Llamar'; llamar.href = 'tel:+' + digitos;
+    r.append(l, num, ' · ', wa, ' · ', llamar);
+    cliBox.appendChild(r);
+  } else if (cli.perfil !== 'mayorista') {
+    addField('Contacto', 'Sin teléfono (pedido anterior al cambio)');
+  }
   addField('Email', cli.email);
   addField('Modalidad', o.modalidad === 'envio' ? 'Envío a domicilio' : 'Retiro en local');
   addField('Forma de pago', NOMBRE_PAGO[metodoDelPedido(o)] || '');
@@ -1133,7 +1159,7 @@ function celdaCSV(v) {
 }
 function exportCSV() {
   const list = Object.values(orders);
-  const headers = ['Fecha','Hora','Pedido','Nombre','Direccion','Localidad','Perfil','Modalidad','Pago','Items','Subtotal','Envio','Total','Nota','Estado'];
+  const headers = ['Fecha','Hora','Pedido','Nombre','Telefono','Direccion','Localidad','Perfil','Modalidad','Pago','Items','Subtotal','Envio','Total','Nota','Estado'];
   const rows = [headers.join(';')];
   list.forEach(o => {
     const d = o.creadoEn && o.creadoEn.toDate ? o.creadoEn.toDate() : new Date();
@@ -1144,6 +1170,7 @@ function exportCSV() {
       d.toLocaleTimeString('es-AR'),
       (o.codigo || (o.id || '').slice(-5)).toUpperCase(),
       cli.nombre || '',
+      cli.whatsapp ? window.CattCore.mostrarCelular(cli.whatsapp) : '',
       cli.direccion || '',
       cli.localidad || '',
       cli.perfil || '',

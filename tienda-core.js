@@ -572,6 +572,30 @@
     llamarWorker('notificar', codigo, { keepalive: true }).catch(() => {});
   }
 
+  /* ================= Teléfono del comprador ================= */
+
+  /* Celular argentino como lo escribe la gente (con o sin 0, 15, +54, 9,
+     espacios o guiones) -> 549 + código de área + número (13 dígitos), que
+     es lo que usa wa.me. null si no se puede interpretar. */
+  function normalizarCelular(texto) {
+    let d = String(texto || '').replace(/[^0-9]/g, '');
+    if (d.startsWith('549')) d = d.slice(3);
+    else if (d.startsWith('54')) d = d.slice(2);
+    if (d.startsWith('0')) d = d.slice(1);
+    /* "2244 15 123456": el 15 va después del código de área (2 a 4 cifras) */
+    if (d.length === 12) {
+      for (const largoArea of [2, 3, 4]) {
+        if (d.slice(largoArea, largoArea + 2) === '15') { d = d.slice(0, largoArea) + d.slice(largoArea + 2); break; }
+      }
+    }
+    return /^[1-9][0-9]{9}$/.test(d) ? '549' + d : null;
+  }
+  /* 5492244123456 -> "2244 12-3456" aprox.; para mostrar en el panel. */
+  function mostrarCelular(e164) {
+    const d = String(e164 || '').replace(/^549/, '');
+    return d.length === 10 ? `${d.slice(0, 4)} ${d.slice(4, 6)}-${d.slice(6)}` : String(e164 || '');
+  }
+
   /* ================= Código de artículo ================= */
 
   /* AR{artículo}-{código de color} {talle}, ej. "AR1101-01 48". El artículo
@@ -741,6 +765,7 @@
     linkDePago, avisarVenta,
     claveMes, contarEstadistica,
     tieneStockCargado, tallesConStock, tallesVisibles, cargarStockTodo,
-    normColor, colorDelCatalogo, productoPorId, codigoArticulo
+    normColor, colorDelCatalogo, productoPorId, codigoArticulo,
+    normalizarCelular, mostrarCelular
   });
 })();

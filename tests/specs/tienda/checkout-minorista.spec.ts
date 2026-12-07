@@ -62,6 +62,7 @@ test.describe('Checkout minorista @tienda @checkout @minorista', () => {
     await tienda.abrirCarrito();
     await tienda.elegirEnvio();
     await tienda.inpNombre.fill('Ana Test');
+    await page.locator('#in-telefono').fill('2244 15 123456');
     await tienda.confirmarPedido();
     await expect(tienda.toast).toContainText(/dirección/i);
   });

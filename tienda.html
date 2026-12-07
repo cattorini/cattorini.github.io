@@ -502,6 +502,7 @@
     .delivery-toggle button.active {
       background: #0A0A0A; color: #FFF; border-color: #0A0A0A;
     }
+    .tel-ayuda { font-size: 0.72rem; color: #666; margin: -4px 0 8px; }
     .delivery-input, .delivery-select {
       width: 100%; padding: 9px 12px;
       border: 1px solid #E5E5E5;
@@ -763,6 +764,9 @@
 
       <label for="in-nombre" class="vh">Nombre y apellido</label>
       <input type="text" id="in-nombre" class="delivery-input" placeholder="Tu nombre y apellido" maxlength="80" autocomplete="name" />
+      <label for="in-telefono" class="vh">Celular o WhatsApp</label>
+      <input type="tel" id="in-telefono" class="delivery-input" placeholder="Celular o WhatsApp (ej: 2244 15 123456)" maxlength="25" autocomplete="tel" inputmode="tel" />
+      <p class="tel-ayuda" id="tel-ayuda">Lo usamos solo para avisarte de tu pedido.</p>
       <div id="envio-wrap" style="display:none;">
         <!-- Botón editar visible solo para mayoristas con datos pre-cargados -->
         <div id="envio-mayo-header" style="display:none;justify-content:space-between;align-items:center;margin-top:4px;font-size:0.78rem;color:#666;">
@@ -1485,6 +1489,8 @@ function aplicarModoMayorista() {
 
     /* Ocultar name field — ya tenemos el nombre */
     document.getElementById('in-nombre').style.display = 'none';
+    document.getElementById('in-telefono').style.display = 'none';
+    document.getElementById('tel-ayuda').style.display = 'none';
     document.getElementById('in-nombre').value = data.nombre || '';
 
     /* Pre-llenar campos de dirección (se usan cuando se activa envío) */
@@ -1496,6 +1502,8 @@ function aplicarModoMayorista() {
   } else {
     panel.style.display = 'none';
     document.getElementById('in-nombre').style.display = '';
+    document.getElementById('in-telefono').style.display = '';
+    document.getElementById('tel-ayuda').style.display = '';
     document.getElementById('envio-mayo-header').style.display = 'none';
     aplicarReadonlyDireccion(false);
   }
@@ -1826,6 +1834,14 @@ async function enviarPedido() {
     if (!nombre) {
       showToast('Ingresá tu nombre.');
       document.getElementById('in-nombre').focus();
+      return;
+    }
+    /* Celular obligatorio: el negocio lo necesita para avisar o resolver un
+       problema con la entrega (dirección mal cargada, pedido sin retirar). */
+    whatsapp = window.CattCore.normalizarCelular(document.getElementById('in-telefono').value);
+    if (!whatsapp) {
+      showToast('Ingresá un celular con código de área (ej: 2244 15 123456).');
+      document.getElementById('in-telefono').focus();
       return;
     }
     if (entrega === 'envio') {

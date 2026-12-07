@@ -204,9 +204,11 @@ export class TiendaPage {
 
   async llenarDatosMinorista(datos: {
     nombre?: string; direccion?: string; provincia?: string;
-    localidad?: string; cp?: string; nota?: string;
+    localidad?: string; cp?: string; nota?: string; telefono?: string | null;
   }) {
     if (datos.nombre !== undefined) await this.inpNombre.fill(datos.nombre);
+    /* celular obligatorio del minorista: uno válido por defecto; null = dejarlo vacío */
+    if (datos.telefono !== null) await this.page.locator('#in-telefono').fill(datos.telefono ?? '2244 15 123456');
     if (datos.direccion !== undefined) await this.inpDireccion.fill(datos.direccion);
     if (datos.provincia !== undefined) {
       await this.inpProvinciaEnvio.locator(`option[value="${datos.provincia}"]`).waitFor({ state: 'attached', timeout: 10_000 });
