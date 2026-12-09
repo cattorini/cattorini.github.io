@@ -1473,7 +1473,9 @@
           "disponible": true,
           "destacado": false,
           "fabricacion_propia": true,
-          "imagenes": [],
+          "imagenes": [
+            "p48-1796816028824-vrt3.jpeg"
+          ],
           "fantasias": {
             "Marino": {
               "tipo": "cuadro"
