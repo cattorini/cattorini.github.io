@@ -131,3 +131,46 @@ test.describe('Stock oculto: casos borde @tienda @regresion', () => {
     await expect(page.locator('.pcard[href*="id=4"]')).toBeHidden();
   });
 });
+
+test.describe('Botón "Agregar al carrito" con talle y color @tienda', () => {
+  const STOCK_COLORES = {
+    1: { variantes: { M: { Blanco: { cantidad: 3, hex: '#fff' }, Celeste: { cantidad: 2, hex: '#9cf' } } } }
+  };
+  const hint = (page: any) => page.locator('#add-cart-hint');
+
+  test('deshabilitado y con aviso hasta elegir talle y color @tienda', async ({ page }) => {
+    await setupPage(page, { ...minorista, firebase: { collections: { stock: STOCK_COLORES } } });
+    const prod = new ProductoPage(page);
+    await prod.goto(1);
+    await prod.esperarCarga();
+    await expect(prod.addCartBtn).toBeDisabled();
+    await expect(hint(page)).toHaveText('Elegí talle y color para agregar la prenda al carrito.');
+
+    await prod.elegirTalle('M');
+    await expect(prod.addCartBtn).toBeDisabled();
+    await expect(hint(page)).toHaveText('Ahora elegí un color para agregar la prenda al carrito.');
+
+    await page.locator('#colores-grid .color-chip', { hasText: 'Celeste' }).click();
+    await expect(prod.addCartBtn).toBeEnabled();
+    await expect(hint(page)).toBeHidden();
+  });
+
+  test('deshabilitado se ve gris, no negro @tienda', async ({ page }) => {
+    await setupPage(page, { ...minorista, firebase: { collections: { stock: STOCK_COLORES } } });
+    const prod = new ProductoPage(page);
+    await prod.goto(1);
+    await prod.esperarCarga();
+    await expect(prod.addCartBtn).toHaveCSS('background-color', 'rgb(229, 229, 229)');
+  });
+
+  test('sin colores cargados pide solo el talle y habilita al elegirlo @tienda', async ({ page }) => {
+    await setupPage(page, { ...minorista, firebase: { collections: { stock: {} } } });
+    const prod = new ProductoPage(page);
+    await prod.goto(5);
+    await prod.esperarCarga();
+    await expect(hint(page)).toHaveText('Elegí un talle para agregar la prenda al carrito.');
+    await page.locator('#talles-grid .talle-btn:not([disabled])').first().click();
+    await expect(prod.addCartBtn).toBeEnabled();
+    await expect(hint(page)).toBeHidden();
+  });
+});

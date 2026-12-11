@@ -338,7 +338,10 @@
       margin-top: 8px;
     }
     .add-cart:hover:not(:disabled) { background: #FFF; color: #0A0A0A; }
-    .add-cart:disabled { opacity: 0.4; cursor: not-allowed; }
+    /* Deshabilitado en gris claro: con opacidad sobre negro parecía activo. */
+    .add-cart:disabled { background: #E5E5E5; border-color: #E5E5E5; color: #8A8A8A; cursor: not-allowed; }
+    .add-cart-hint { font-size: 0.82rem; color: #555; margin-top: 10px; text-align: center; line-height: 1.5; }
+    .add-cart-hint:empty { display: none; }
 
     .envio-info {
       margin-top: 24px; padding: 16px;
@@ -673,7 +676,8 @@
         </div>
       </div>
 
-      <button class="add-cart" id="add-cart-btn" onclick="addToCart()" disabled>Agregar al carrito</button>
+      <button class="add-cart" id="add-cart-btn" onclick="addToCart()" disabled aria-describedby="add-cart-hint">Agregar al carrito</button>
+      <p class="add-cart-hint" id="add-cart-hint" role="status" aria-live="polite"></p>
 
       <div class="envio-info" id="envio-info">···</div>
     </div>
@@ -871,6 +875,7 @@ let CATEGORIA = null;
 let selectedTalle = null;
 let selectedColor = null;
 let stockVariantes = null;
+let prendaAgotada = false;
 let stockLoadPromise = null;
 let mainImgIdx = 0;
 let entrega = 'retiro';
@@ -1149,7 +1154,41 @@ function renderSinStock(agotado) {
     document.getElementById('talles-grid').before(aviso);
   }
   aviso.style.display = agotado ? 'block' : 'none';
-  document.getElementById('add-cart-btn').disabled = agotado || !selectedTalle;
+  prendaAgotada = !!agotado;
+  actualizarBotonAgregar();
+}
+
+/* Colores con stock del talle elegido (los que están en 0 no se ofrecen). */
+function coloresConStock(talle) {
+  const colores = (stockVariantes && stockVariantes[talle]) || {};
+  return Object.keys(colores).filter(n => ((colores[n] || {}).cantidad || 0) > 0);
+}
+
+/* Única fuente de verdad del botón "Agregar al carrito" y del aviso de abajo:
+   se habilita recién con talle y, si la prenda tiene colores, también color. */
+function actualizarBotonAgregar() {
+  const btn = document.getElementById('add-cart-btn');
+  const hint = document.getElementById('add-cart-hint');
+  const usaColores = !!stockVariantes && Object.keys(stockVariantes).some(t => coloresConStock(t).length);
+  let habilitado = false;
+  let msg = '';
+  if (prendaAgotada) {
+    /* El aviso de sin stock ya lo explica arriba. */
+  } else if (!selectedTalle) {
+    msg = usaColores
+      ? 'Elegí talle y color para agregar la prenda al carrito.'
+      : 'Elegí un talle para agregar la prenda al carrito.';
+  } else if (stockVariantes === null) {
+    /* Todavía no llegó el stock: no sabemos si hay colores para elegir. */
+  } else if (coloresConStock(selectedTalle).length && !selectedColor) {
+    msg = 'Ahora elegí un color para agregar la prenda al carrito.';
+  } else if (selectedColor) {
+    habilitado = ((((stockVariantes[selectedTalle] || {})[selectedColor]) || {}).cantidad || 0) > 0;
+  } else {
+    habilitado = true;
+  }
+  btn.disabled = !habilitado;
+  hint.textContent = msg;
 }
 
 function renderAvisoRecargo() {
@@ -1166,7 +1205,7 @@ async function selectTalle(t) {
   document.getElementById('talle-selected').textContent = t;
   document.getElementById('talle-selected').style.color = '#0A0A0A';
   document.getElementById('talle-selected').style.fontWeight = '500';
-  document.getElementById('add-cart-btn').disabled = false;
+  actualizarBotonAgregar();
   renderPrecio();
   renderAvisoPago(precioParaPerfil(PRODUCT));
   renderTalles();
@@ -1197,10 +1236,9 @@ function cargarStockProducto() {
 function renderColores() {
   const section = document.getElementById('colores-section');
   const grid = document.getElementById('colores-grid');
-  const addBtn = document.getElementById('add-cart-btn');
   const coloresTalle = (stockVariantes && stockVariantes[selectedTalle]) || {};
   /* Los colores en 0 quedan cargados para cuando se reponen, pero no se ven. */
-  const nombres = Object.keys(coloresTalle).filter(n => ((coloresTalle[n] || {}).cantidad || 0) > 0);
+  const nombres = coloresConStock(selectedTalle);
 
   grid.innerHTML = '';
 
@@ -1210,14 +1248,13 @@ function renderColores() {
        romper productos que aún no cargaron su stock en el portal. */
     section.style.display = 'none';
     document.getElementById('stock-info').textContent = '';
-    addBtn.disabled = false;
+    actualizarBotonAgregar();
     return;
   }
 
   section.style.display = 'block';
   const colorLbl = document.getElementById('color-selected');
   if (!selectedColor) {
-    addBtn.disabled = true;
     colorLbl.textContent = '—';
     colorLbl.style.color = '#666';
     colorLbl.style.fontWeight = '300';
@@ -1261,6 +1298,7 @@ function renderColores() {
   });
 
   updateStockInfo();
+  actualizarBotonAgregar();
 }
 
 /* =========== Fantasías (rayas, estampados, cuadros) =========== */
@@ -1316,12 +1354,10 @@ function cerrarFantasia() {
 
 function selectColor(c) {
   selectedColor = c;
-  const v = ((stockVariantes[selectedTalle] || {})[c]) || { cantidad: 0 };
   const colorLbl = document.getElementById('color-selected');
   colorLbl.textContent = c;
   colorLbl.style.color = '#0A0A0A';
   colorLbl.style.fontWeight = '500';
-  document.getElementById('add-cart-btn').disabled = v.cantidad <= 0;
   renderColores();
   updateStockInfo();
 }
