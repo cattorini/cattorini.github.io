@@ -340,7 +340,7 @@
     .add-cart:hover:not(:disabled) { background: #FFF; color: #0A0A0A; }
     /* Deshabilitado en gris claro: con opacidad sobre negro parecía activo. */
     .add-cart:disabled { background: #E5E5E5; border-color: #E5E5E5; color: #8A8A8A; cursor: not-allowed; }
-    .add-cart-hint { font-size: 0.82rem; color: #555; margin-top: 10px; text-align: center; line-height: 1.5; }
+    .add-cart-hint { font-size: 0.82rem; color: #800020; font-weight: 500; margin: 4px 0 2px; text-align: center; line-height: 1.5; }
     .add-cart-hint:empty { display: none; }
 
     .envio-info {
@@ -676,8 +676,8 @@
         </div>
       </div>
 
-      <button class="add-cart" id="add-cart-btn" onclick="addToCart()" disabled aria-describedby="add-cart-hint">Agregar al carrito</button>
       <p class="add-cart-hint" id="add-cart-hint" role="status" aria-live="polite"></p>
+      <button class="add-cart" id="add-cart-btn" onclick="addToCart()" disabled aria-describedby="add-cart-hint">Agregar al carrito</button>
 
       <div class="envio-info" id="envio-info">···</div>
     </div>
@@ -1164,7 +1164,7 @@ function coloresConStock(talle) {
   return Object.keys(colores).filter(n => ((colores[n] || {}).cantidad || 0) > 0);
 }
 
-/* Única fuente de verdad del botón "Agregar al carrito" y del aviso de abajo:
+/* Única fuente de verdad del botón "Agregar al carrito" y del aviso de arriba:
    se habilita recién con talle y, si la prenda tiene colores, también color. */
 function actualizarBotonAgregar() {
   const btn = document.getElementById('add-cart-btn');

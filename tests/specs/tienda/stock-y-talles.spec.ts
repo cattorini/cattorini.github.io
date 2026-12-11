@@ -145,6 +145,9 @@ test.describe('Botón "Agregar al carrito" con talle y color @tienda', () => {
     await prod.esperarCarga();
     await expect(prod.addCartBtn).toBeDisabled();
     await expect(hint(page)).toHaveText('Elegí talle y color para agregar la prenda al carrito.');
+    await expect(hint(page)).toHaveCSS('color', 'rgb(128, 0, 32)');   // bordó
+    const [h, btn] = [await hint(page).boundingBox(), await prod.addCartBtn.boundingBox()];
+    expect(h!.y + h!.height).toBeLessThanOrEqual(btn!.y);              // arriba del botón
 
     await prod.elegirTalle('M');
     await expect(prod.addCartBtn).toBeDisabled();
