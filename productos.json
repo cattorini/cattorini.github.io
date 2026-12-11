@@ -957,7 +957,7 @@
         },
         {
           "id": 24,
-          "nombre": "Camisa manga corta Poplin Lila",
+          "nombre": "Camisa manga corta Poplin 100% Algodon",
           "descripcion": "Camisa Cattorini confort. Manga corta. Color lila. Poplin 100% algodon.\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 35900,
@@ -1010,7 +1010,7 @@
           "talles_disponibles": [
             "50"
           ],
-          "disponible": true,
+          "disponible": false,
           "destacado": false,
           "fabricacion_propia": true,
           "imagenes": [
@@ -1022,7 +1022,7 @@
         {
           "id": 30,
           "articulo": "2262",
-          "nombre": "Camisa manga larga Cuadros Celeste",
+          "nombre": "Camisa M/larga 100% Algodon Cuadros Celeste",
           "descripcion": "Camisa Cattorini confort cuadros 100% algodon. Color celeste",
           "precio_minorista": 99000,
           "precio_mayorista": 38900,
@@ -1045,7 +1045,7 @@
         {
           "id": 31,
           "articulo": "2262",
-          "nombre": "Camisa manga larga. Cuadros azul marino",
+          "nombre": "Camisa M/larga 100% Algodon. Cuadros azul marino",
           "descripcion": "Camisa Cattorini confort cuadros color azul marino. 100% algodon",
           "precio_minorista": 99000,
           "precio_mayorista": 38900,
@@ -1303,7 +1303,7 @@
         {
           "id": 42,
           "articulo": "2466",
-          "nombre": "Camisa manga corta. Cuadros",
+          "nombre": "Camisa M/larga 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color azul Francia. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1332,7 +1332,7 @@
         {
           "id": 43,
           "articulo": "2467",
-          "nombre": "camisa manga corta. Cuadros",
+          "nombre": "Camisa M/larga 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color azul marino y color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34899,
@@ -1365,7 +1365,7 @@
         {
           "id": 44,
           "articulo": "2477",
-          "nombre": "Camisa manga corta Cuadros",
+          "nombre": "Camisa M/larga 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1394,7 +1394,7 @@
         {
           "id": 45,
           "articulo": "2475",
-          "nombre": "camisa manga corta. Estampada",
+          "nombre": "Camisa M/larga 100%algodon. Estampada",
           "descripcion": "Camisa Cattorini confort  manga corta cestampada. Color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1414,7 +1414,7 @@
         {
           "id": 46,
           "articulo": "2478",
-          "nombre": "Camisa manga corta. Cuadros",
+          "nombre": "Camisa M/corta 100% algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color Azul marino y color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1447,7 +1447,7 @@
         {
           "id": 47,
           "articulo": "1271A",
-          "nombre": "Camisa vestir lisa",
+          "nombre": "Camisa vestir lisa. 100% Algodon",
           "descripcion": "Camisa confort de vestir fil a fil color celeste. 100% algodon",
           "precio_minorista": 99000,
           "precio_mayorista": 38900,
@@ -1464,7 +1464,7 @@
         {
           "id": 48,
           "articulo": "2484",
-          "nombre": "Camisa manga corta. Cuadros",
+          "nombre": "Camisa M/corta 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color Azul marino y color marron. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1491,7 +1491,7 @@
         {
           "id": 49,
           "articulo": "2487",
-          "nombre": "camisa manga corta. Cuadros",
+          "nombre": "Camisa M/corta 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort  manga corta cuadros. Color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1512,7 +1512,7 @@
         {
           "id": 50,
           "articulo": "2488",
-          "nombre": "Camisa manga corta. Cuadros",
+          "nombre": "Camisa M/corta 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort manga corta cuadros. Color celeste. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
@@ -1532,7 +1532,7 @@
         {
           "id": 51,
           "articulo": "2486",
-          "nombre": "Camisa manga corta. Cuadros",
+          "nombre": "Camisa M/corta 100% Algodon. Cuadros",
           "descripcion": "Camisa Cattorini confort manga corta cuadros. 100% Algodon\nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 34900,
