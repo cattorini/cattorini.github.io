@@ -1744,6 +1744,28 @@
           "tipo_talle": "Jeans Catto's"
         }
       ]
+    },
+    {
+      "id": "Bermudas",
+      "nombre": "Bermudas Cattorini",
+      "descripcion": "",
+      "tipo_talle": "",
+      "productos": [
+        {
+          "id": 54,
+          "articulo": "0862",
+          "nombre": "Bermuda gabardina cintura elastica",
+          "descripcion": "Bermuda Gabardina cargo con cintura elastica",
+          "precio_minorista": 1,
+          "precio_mayorista": 1,
+          "tipo_talle": "Pantalon confort",
+          "talles_disponibles": [],
+          "disponible": true,
+          "destacado": false,
+          "fabricacion_propia": true,
+          "imagenes": []
+        }
+      ]
     }
   ],
   "textos": {
@@ -1808,7 +1830,7 @@
     "url_base": "https://cattorinioriginal.com"
   },
   "meta": {
-    "next_product_id": 53
+    "next_product_id": 55
   },
   "colores": [
     {
