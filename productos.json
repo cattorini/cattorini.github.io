@@ -1755,9 +1755,9 @@
           "id": 54,
           "articulo": "0862",
           "nombre": "Bermuda gabardina cintura elastica",
-          "descripcion": "Bermuda Gabardina cargo con cintura elastica",
-          "precio_minorista": 80,
-          "precio_mayorista": 27.9,
+          "descripcion": "Bermuda sport gabardina cargo Cattorini con cintura elastica",
+          "precio_minorista": 80000,
+          "precio_mayorista": 27900,
           "tipo_talle": "Pantalon confort",
           "talles_disponibles": [
             "38",
@@ -1775,7 +1775,11 @@
           "disponible": true,
           "destacado": false,
           "fabricacion_propia": true,
-          "imagenes": [],
+          "imagenes": [
+            "p54-1797428184767-zyq4.jpeg",
+            "p54-1797428189902-wjts.jpeg",
+            "p54-1797428194055-2gaz.jpeg"
+          ],
           "fantasias": {}
         }
       ]
