@@ -1756,14 +1756,27 @@
           "articulo": "0862",
           "nombre": "Bermuda gabardina cintura elastica",
           "descripcion": "Bermuda Gabardina cargo con cintura elastica",
-          "precio_minorista": 1,
-          "precio_mayorista": 1,
+          "precio_minorista": 80,
+          "precio_mayorista": 27.9,
           "tipo_talle": "Pantalon confort",
-          "talles_disponibles": [],
+          "talles_disponibles": [
+            "38",
+            "40",
+            "42",
+            "44",
+            "46",
+            "48",
+            "50",
+            "52",
+            "54",
+            "56",
+            "58"
+          ],
           "disponible": true,
           "destacado": false,
           "fabricacion_propia": true,
-          "imagenes": []
+          "imagenes": [],
+          "fantasias": {}
         }
       ]
     }
