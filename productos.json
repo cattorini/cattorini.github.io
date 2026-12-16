@@ -1935,6 +1935,11 @@
       "codigo": "03",
       "nombre": "Salmon",
       "hex": "#f3d482"
+    },
+    {
+      "codigo": "33",
+      "nombre": "verde militar",
+      "hex": "#285026"
     }
   ]
 }
