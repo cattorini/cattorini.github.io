@@ -842,6 +842,22 @@
         .localeCompare(b.provincia + '|' + b.localidades[0] + '|' + b.mayorista.nombre));
   }
 
+  /* ---------- Atributos de prenda (filtros de la tienda) ----------
+     Valores fijos: se eligen de una lista en el portal, no hay ABM.
+     '' = sin cargar (prendas viejas: no aparecen al filtrar por ese dato
+     hasta que se cargue) · 'no_aplica' = no corresponde (manga en un
+     pantalón): tampoco aparece al filtrar por ese dato. */
+  const ATRIBUTOS_PRENDA = Object.freeze([
+    { campo: 'tipo_prenda', titulo: 'Tipo', opciones: [['vestir', 'Vestir'], ['sport', 'Sport']] },
+    { campo: 'manga', titulo: 'Manga', opciones: [['corta', 'Corta'], ['larga', 'Larga']] },
+    { campo: 'composicion', titulo: 'Composición', opciones: [['algodon', '100% Algodón'], ['poliester_algodon', '65% Poliéster 35% Algodón']] }
+  ]);
+
+  /* filtros: { tipo_prenda: 'vestir', manga: 'larga' } — los vacíos no filtran. */
+  function coincideAtributos(producto, filtros) {
+    return Object.keys(filtros || {}).every(c => !filtros[c] || (producto && producto[c]) === filtros[c]);
+  }
+
   window.CattCore = Object.freeze({
     esc, imgSrc, cssUrl, waNum, waLink, sanitizeInput,
     genCodigo, normalizarCodigo, RE_CODIGO_PEDIDO, RE_CODIGO_SOLICITUD, LARGO_CODIGO,
@@ -859,6 +875,7 @@
     tieneStockCargado, tallesConStock, tallesVisibles, cargarStockTodo,
     normColor, colorDelCatalogo, productoPorId, codigoArticulo,
     normalizarCelular, mostrarCelular,
-    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas, localidadesConMayorista, estadoZona, refrescarZonaGuardada
+    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas, localidadesConMayorista, estadoZona, refrescarZonaGuardada,
+    ATRIBUTOS_PRENDA, coincideAtributos
   });
 })();

@@ -158,6 +158,9 @@
       font: inherit; font-size: 0.78rem; cursor: pointer; color: #0A0A0A;
     }
     .talle-pill.active { background: #0A0A0A; color: #FFF; border-color: #0A0A0A; }
+    .atrib-strip { flex-wrap: wrap; row-gap: 8px; overflow-x: visible; }
+    .atrib-grupo { display: inline-flex; flex-wrap: wrap; row-gap: 6px; align-items: center; gap: 6px; margin-right: 14px; min-width: 0; }
+    .atrib-limpiar { background: none; border: none; text-decoration: underline; color: #666; font: inherit; font-size: 0.78rem; cursor: pointer; flex-shrink: 0; }
     .sin-resultados { text-align: center; color: #666; padding: 48px 20px; font-size: 0.95rem; }
     .cat-pill {
       flex-shrink: 0; padding: 8px 18px;
@@ -640,6 +643,7 @@
   <div id="perfil-badge" style="display: none;"></div>
   <div class="cat-strip" id="cat-strip"></div>
   <div class="talle-strip" id="talle-strip"></div>
+  <div class="talle-strip atrib-strip" id="atrib-strip" style="display:none;"></div>
   <div class="search-strip">
     <input type="text" id="search" placeholder="Buscar prenda..." aria-label="Buscar prenda" maxlength="60" autocomplete="off" />
     <button class="search-clear" id="search-clear" type="button">×</button>
@@ -877,6 +881,8 @@ const RATE_LIMIT_MS = 2500;
 let DATA = null;
 let categoriaActual = 'todos';
 let talleActual = '';
+/* Filtros por Tipo / Manga / Composición (CattCore.ATRIBUTOS_PRENDA). */
+const filtrosPrenda = {};
 /* id de producto -> variantes de stock (null si no se pudo leer: se muestra todo) */
 let STOCK = null;
 let entrega = 'retiro';
@@ -1240,6 +1246,57 @@ function renderTalleStrip() {
   });
 }
 
+/* Filtros por Tipo, Manga y Composición: se combinan entre sí (y con la
+   categoría, el talle y el buscador). Solo se ofrecen las opciones que tiene
+   alguna prenda a la venta: mientras no se carguen en el portal, no aparecen. */
+function renderAtribStrip() {
+  const strip = document.getElementById('atrib-strip');
+  strip.textContent = '';
+  const presentes = {};
+  document.querySelectorAll('#catalog .pcard').forEach(card => {
+    const at = JSON.parse(card.dataset.atributos || '{}');
+    Object.keys(at).forEach(c => { if (at[c]) (presentes[c] = presentes[c] || new Set()).add(at[c]); });
+  });
+  let hay = false;
+  window.CattCore.ATRIBUTOS_PRENDA.forEach(a => {
+    const opciones = a.opciones.filter(([v]) => presentes[a.campo] && presentes[a.campo].has(v));
+    if (!opciones.length) { delete filtrosPrenda[a.campo]; return; }
+    hay = true;
+    const grupo = document.createElement('span');
+    grupo.className = 'atrib-grupo';
+    const label = document.createElement('span');
+    label.className = 'talle-label';
+    label.textContent = a.titulo + ':';
+    grupo.appendChild(label);
+    opciones.forEach(([valor, texto]) => {
+      const activo = filtrosPrenda[a.campo] === valor;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'talle-pill atrib-pill' + (activo ? ' active' : '');
+      b.dataset.campo = a.campo;
+      b.dataset.valor = valor;
+      b.textContent = texto;
+      b.setAttribute('aria-pressed', String(activo));
+      b.onclick = () => {
+        filtrosPrenda[a.campo] = activo ? '' : valor;
+        renderAtribStrip();
+        applyFilter();
+      };
+      grupo.appendChild(b);
+    });
+    strip.appendChild(grupo);
+  });
+  if (Object.values(filtrosPrenda).some(Boolean)) {
+    const limpiar = document.createElement('button');
+    limpiar.type = 'button';
+    limpiar.className = 'atrib-limpiar';
+    limpiar.textContent = 'Quitar filtros';
+    limpiar.onclick = () => { Object.keys(filtrosPrenda).forEach(k => { filtrosPrenda[k] = ''; }); renderAtribStrip(); applyFilter(); };
+    strip.appendChild(limpiar);
+  }
+  strip.style.display = hay ? 'flex' : 'none';
+}
+
 /* Descuento por retiro en sucursal: solo minoristas. */
 function renderPromoRetiro() {
   const el = document.getElementById('promo-retiro');
@@ -1322,6 +1379,8 @@ function renderCatalog() {
       link.className = 'pcard';
       link.dataset.name = normalizar(p.nombre);
       link.dataset.talles = JSON.stringify(visibles || p.talles_disponibles || []);
+      link.dataset.atributos = JSON.stringify(Object.fromEntries(
+        window.CattCore.ATRIBUTOS_PRENDA.map(a => [a.campo, p[a.campo] || ''])));
       link.style.animationDelay = `${Math.min(idx * 60, 400)}ms`;
 
       const imgDiv = document.createElement('div');
@@ -1381,6 +1440,7 @@ function renderCatalog() {
   });
 
   renderTalleStrip();
+  renderAtribStrip();
   applyFilter();
 }
 
@@ -1395,7 +1455,8 @@ function applyFilter() {
     section.querySelectorAll('.pcard').forEach(card => {
       const nameMatch = !query || card.dataset.name.includes(query);
       const talleMatch = !talleActual || JSON.parse(card.dataset.talles || '[]').includes(talleActual);
-      const ok = nameMatch && talleMatch;
+      const atribMatch = window.CattCore.coincideAtributos(JSON.parse(card.dataset.atributos || '{}'), filtrosPrenda);
+      const ok = nameMatch && talleMatch && atribMatch;
       card.style.display = ok ? '' : 'none';
       if (ok) { anyVisible = true; total++; }
     });
@@ -1411,9 +1472,11 @@ function applyFilter() {
   }
   if (vacio) {
     vacio.style.display = total ? 'none' : 'block';
-    vacio.textContent = talleActual
-      ? `No hay prendas en talle ${talleActual} con stock en este momento.`
-      : 'No encontramos prendas con esa búsqueda.';
+    vacio.textContent = Object.values(filtrosPrenda).some(Boolean)
+      ? 'No hay prendas con esa combinación de filtros. Probá quitando alguno.'
+      : talleActual
+        ? `No hay prendas en talle ${talleActual} con stock en este momento.`
+        : 'No encontramos prendas con esa búsqueda.';
   }
 }
 
@@ -2078,6 +2141,7 @@ async function init() {
   categoriaActual = getInitialCat();
   renderCatStrip();
   renderTalleStrip();
+  renderAtribStrip();
   renderInfoEnvio();
   updateCartCount();
 

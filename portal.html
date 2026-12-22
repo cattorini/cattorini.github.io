@@ -1059,6 +1059,20 @@ function markDirty() {
 /* Colores del ABM: código de 2 dígitos y nombre, sin repetir. Artículos con
    formato válido, y la combinación artículo + color única en todo el catálogo. */
 const ARTICULO_VALIDO = /^[0-9]{3,6}[A-Z]?$/;
+/* Las prendas cargadas antes de los filtros no tienen estos campos y se
+   publican igual (no aparecen al filtrar). Las nuevas (y las que ya se
+   empezaron a completar) los tienen que tener todos elegidos. */
+function validarAtributosAntesDePublicar() {
+  const problemas = [];
+  (data.categorias || []).forEach(c => (c.productos || []).forEach(p => {
+    const campos = window.CattCore.ATRIBUTOS_PRENDA;
+    if (!campos.some(a => p[a.campo] !== undefined)) return;
+    const faltan = campos.filter(a => !p[a.campo]).map(a => a.titulo);
+    if (faltan.length) problemas.push(`• #${p.id} ${p.nombre}: falta ${faltan.join(', ')}`);
+  }));
+  return problemas;
+}
+
 async function validarCodigosAntesDePublicar() {
   const problemas = [];
   const vistos = { codigo: new Map(), nombre: new Map() };
@@ -1140,6 +1154,11 @@ async function publishChanges() {
     const pctRetiro = Number(data && data.config && data.config.minoristas && data.config.minoristas.descuento_retiro) || 0;
     if (pctRetiro < 0 || pctRetiro > 20) {
       alert('No se puede publicar: el descuento por retiro en sucursal tiene que estar entre 0% y 20% (tab Minoristas).');
+      return false;
+    }
+    const problemasAtrib = validarAtributosAntesDePublicar();
+    if (problemasAtrib.length) {
+      alert('No se puede publicar: falta elegir Tipo, Manga o Composición (si no corresponde, elegí "No aplica").\n\n' + problemasAtrib.join('\n'));
       return false;
     }
     const problemasPrecio = validarPreciosAntesDePublicar();
@@ -1773,6 +1792,26 @@ function renderProductRow(cat, ci, p, pi) {
   tipoTalleW.appendChild(ttLbl); tipoTalleW.appendChild(ttSel);
   detail.appendChild(tipoTalleW);
 
+  /* Tipo / Manga / Composición: listas fijas (filtros de la tienda). */
+  const atribW = document.createElement('div');
+  atribW.className = 'grid-2 atributos-prenda';
+  atribW.style.marginTop = '10px';
+  window.CattCore.ATRIBUTOS_PRENDA.forEach(a => {
+    const w = document.createElement('div');
+    const lbl = document.createElement('label'); lbl.className = 'lbl'; lbl.textContent = a.titulo;
+    const sel = document.createElement('select'); sel.className = 'inp';
+    sel.dataset.atributo = a.campo;
+    sel.setAttribute('aria-label', `${a.titulo} de ${p.nombre}`);
+    [['', '— Sin cargar —'], ['no_aplica', 'No aplica'], ...a.opciones].forEach(([v, t]) => {
+      const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o);
+    });
+    sel.value = p[a.campo] || '';
+    sel.onchange = () => { p[a.campo] = sel.value; markDirty(); };
+    w.append(lbl, sel);
+    atribW.appendChild(w);
+  });
+  detail.appendChild(atribW);
+
   /* Talles disponibles */
   const tallesW = document.createElement('div');
   tallesW.style.marginTop = '10px';
@@ -1928,6 +1967,8 @@ function addProducto(ci) {
        talles viejos quedaban huérfanos (ver reconciliarTalles). Ahora
        arranca vacío y obliga a elegir la guía primero. */
     tipo_talle: '',
+    /* Obligatorios en las prendas nuevas (ver validarAtributosAntesDePublicar). */
+    tipo_prenda: '', manga: '', composicion: '',
     talles_disponibles: [],
     disponible: true,
     destacado: false,

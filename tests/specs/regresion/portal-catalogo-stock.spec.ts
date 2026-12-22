@@ -31,7 +31,11 @@ test.describe('Portal — catálogo y stock @regresion @portal', () => {
     await inputs.nth(3).fill('16000');
 
     /* Guía de talles por producto */
-    await fila.locator('select.inp').selectOption('camisas');
+    await fila.locator('select.inp:not([data-atributo])').selectOption('camisas');
+    /* Prenda nueva: Tipo, Manga y Composición son obligatorios para publicar */
+    await fila.locator('select[data-atributo="tipo_prenda"]').selectOption('vestir');
+    await fila.locator('select[data-atributo="manga"]').selectOption('larga');
+    await fila.locator('select[data-atributo="composicion"]').selectOption('algodon');
     const filaAct = filaProducto(page, 9);
     await filaAct.locator('.talle-chip', { hasText: /^M$/ }).click();
     await expect(filaAct.locator('.talle-chip.on')).toHaveText(['M']);
