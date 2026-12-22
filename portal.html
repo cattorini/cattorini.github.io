@@ -473,6 +473,7 @@
               <button class="btn-ghost" onclick="loadActivos()" style="margin-left:8px;">↻</button>
             </div>
           </div>
+          <div class="zonas-aviso"></div>
           <div id="act-status" class="msg-info">Cargando...</div>
           <div id="activos-list"></div>
         </div>
@@ -497,12 +498,14 @@
 
           <!-- Bloqueo de zona minoristas -->
           <div id="mc-zona-block" style="display:none;margin-top:20px;padding:14px;background:#FAFAFA;border:1px solid #E5E5E5;text-align:left;">
-            <div style="font-size:0.78rem;font-weight:500;margin-bottom:6px;">Zona: <span id="mc-zona-label">···</span></div>
-            <p style="font-size:0.78rem;color:#666;margin-bottom:10px;line-height:1.5;">
-              Al bloquear, los minoristas de esta localidad no podrán comprar en la tienda y se derivarán a este mayorista.
+            <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.82rem;cursor:pointer;">
+              <input type="checkbox" id="mc-zona-check" onchange="cambiarBloqueoDesdeModal(this)" style="margin-top:3px;" />
+              <span>Bloquear su zona para minoristas: <strong id="mc-zona-label">···</strong></span>
+            </label>
+            <p style="font-size:0.78rem;color:#666;margin-top:8px;line-height:1.5;">
+              Los minoristas de esa localidad no compran en la tienda: ven los datos de este mayorista. Se puede cambiar después desde "Mayoristas activos".
             </p>
-            <button id="mc-zona-btn" onclick="bloquearZonaDeModal()" class="btn-ghost" style="width:100%;padding:10px;font-size:0.78rem;">Bloquear zona para minoristas</button>
-            <div id="mc-zona-status" style="display:none;margin-top:8px;font-size:0.82rem;text-align:center;"></div>
+            <div id="mc-zona-status" style="display:none;margin-top:8px;font-size:0.82rem;"></div>
           </div>
         </div>
       </div>
@@ -525,9 +528,9 @@
       <div class="card">
         <div class="flex justify-between items-center mb-4">
           <h3 class="serif text-xl">Zonas con distribuidor mayorista</h3>
-          <button class="btn-ghost" onclick="addZona()">+ Agregar zona</button>
         </div>
-        <div class="msg-info">Cuando un minorista intente comprar y su localidad coincida con alguna acá, se le muestra el contacto del distribuidor en vez de vender.</div>
+        <div class="msg-info">Cuando un minorista entra desde una de estas localidades, no compra en la tienda: ve los datos de su mayorista. La lista se arma sola con los mayoristas activos que tienen tildado "Bloquea su zona" (Mayoristas → Activos).</div>
+        <div class="zonas-aviso"></div>
         <div id="zonas-list"></div>
       </div>
     </div>
@@ -1286,107 +1289,33 @@ function renderAll() {
   poblarSelectsStock();
 }
 
-/* ---- Zonas ---- */
+/* ---- Zonas ----
+   Solo lectura: se calculan desde los mayoristas activos (ver "Zonas =
+   mayoristas activos" más abajo). */
 function renderZonas() {
   const cont = document.getElementById('zonas-list');
   cont.innerHTML = '';
-  const zonas = data.zonas_mayoristas || (data.zonas_mayoristas = []);
+  const zonas = (data && data.zonas_mayoristas) || [];
   if (!zonas.length) {
     const empty = document.createElement('div');
     empty.className = 'msg-info';
-    empty.textContent = 'No hay zonas cargadas. Agregá una para bloquear ventas minoristas en localidades donde ya tenés distribuidor.';
+    empty.textContent = 'No hay zonas bloqueadas: los minoristas compran desde cualquier localidad.';
     cont.appendChild(empty);
   }
-  zonas.forEach((z, i) => {
+  zonas.forEach(z => {
+    const may = z.mayorista || {};
     const row = document.createElement('div');
-    row.className = 'item-row';
-
-    const head = document.createElement('div');
-    head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;';
-    const title = document.createElement('div');
-    title.style.fontWeight = '500';
-    title.textContent = `Zona ${i + 1}`;
-    const del = document.createElement('button');
-    del.className = 'btn-danger';
-    del.textContent = 'Eliminar zona';
-    del.onclick = () => {
-      if (!confirm('Eliminar esta zona?')) return;
-      zonas.splice(i, 1); markDirty(); renderZonas();
-    };
-    head.appendChild(title); head.appendChild(del);
-    row.appendChild(head);
-
-    const g = document.createElement('div');
-    g.className = 'grid-2';
-
-    const provWrap = document.createElement('div');
-    provWrap.innerHTML = '<label class="lbl">Provincia</label>';
-    const provInp = document.createElement('input');
-    provInp.className = 'inp';
-    provInp.value = z.provincia || '';
-    provInp.oninput = () => { z.provincia = provInp.value; markDirty(); };
-    provWrap.appendChild(provInp);
-    g.appendChild(provWrap);
-
-    const locWrap = document.createElement('div');
-    locWrap.innerHTML = '<label class="lbl">Localidades (separadas por coma)</label>';
-    const locInp = document.createElement('input');
-    locInp.className = 'inp';
-    locInp.value = (z.localidades || []).join(', ');
-    locInp.oninput = () => {
-      z.localidades = locInp.value.split(',').map(s => s.trim()).filter(Boolean);
-      markDirty();
-    };
-    locWrap.appendChild(locInp);
-    g.appendChild(locWrap);
-
-    row.appendChild(g);
-
-    const g2 = document.createElement('div');
-    g2.className = 'grid-2';
-    g2.style.marginTop = '12px';
-
-    const mayNombre = document.createElement('div');
-    mayNombre.innerHTML = '<label class="lbl">Nombre distribuidor</label>';
-    const mnI = document.createElement('input'); mnI.className = 'inp';
-    mnI.value = (z.mayorista && z.mayorista.nombre) || '';
-    mnI.oninput = () => { z.mayorista = z.mayorista || {}; z.mayorista.nombre = mnI.value; markDirty(); };
-    mayNombre.appendChild(mnI); g2.appendChild(mayNombre);
-
-    const mayDir = document.createElement('div');
-    mayDir.innerHTML = '<label class="lbl">Dirección</label>';
-    const mdI = document.createElement('input'); mdI.className = 'inp';
-    mdI.value = (z.mayorista && z.mayorista.direccion) || '';
-    mdI.oninput = () => { z.mayorista = z.mayorista || {}; z.mayorista.direccion = mdI.value; markDirty(); };
-    mayDir.appendChild(mdI); g2.appendChild(mayDir);
-
-    const mayTel = document.createElement('div');
-    mayTel.innerHTML = '<label class="lbl">Teléfono</label>';
-    const mtI = document.createElement('input'); mtI.className = 'inp';
-    mtI.value = (z.mayorista && z.mayorista.telefono) || '';
-    mtI.oninput = () => { z.mayorista = z.mayorista || {}; z.mayorista.telefono = mtI.value; markDirty(); };
-    mayTel.appendChild(mtI); g2.appendChild(mayTel);
-
-    const mayWa = document.createElement('div');
-    mayWa.innerHTML = '<label class="lbl">WhatsApp (549...)</label>';
-    const mwI = document.createElement('input'); mwI.className = 'inp';
-    mwI.value = (z.mayorista && z.mayorista.whatsapp) || '';
-    mwI.oninput = () => { z.mayorista = z.mayorista || {}; z.mayorista.whatsapp = mwI.value; markDirty(); };
-    mayWa.appendChild(mwI); g2.appendChild(mayWa);
-
-    row.appendChild(g2);
+    row.className = 'item-row zona-row';
+    const t = document.createElement('div');
+    t.style.fontWeight = '500';
+    t.textContent = `${(z.localidades || []).join(', ')}, ${z.provincia || ''}`;
+    const d = document.createElement('div');
+    d.style.cssText = 'font-size:0.85rem;color:#555;margin-top:4px;';
+    d.textContent = [may.nombre, may.direccion, may.telefono && ('Tel: ' + may.telefono), may.whatsapp && ('WA: ' + may.whatsapp)].filter(Boolean).join(' · ');
+    row.append(t, d);
     cont.appendChild(row);
   });
-}
-
-function addZona() {
-  data.zonas_mayoristas = data.zonas_mayoristas || [];
-  data.zonas_mayoristas.push({
-    provincia: '', localidades: [],
-    mayorista: { nombre: '', direccion: '', telefono: '', whatsapp: '' }
-  });
-  markDirty();
-  renderZonas();
+  renderAvisoZonas();
 }
 
 /* ---- Talles ---- */
@@ -3287,6 +3216,7 @@ function aceptarSolicitud(sol, btn) {
       const codigoHash = await sha256Hex(codigo);
       const solRef = db.collection('solicitudes_mayoristas').doc(sol.id);
       const actRef = db.collection('mayoristas_activos').doc(codigoHash);
+      publicarZonasAlCambiar = true;
       await db.runTransaction(async (tx) => {
         const snap = await tx.get(solRef);
         if (!snap.exists) throw new Error('La solicitud ya no existe.');
@@ -3297,7 +3227,8 @@ function aceptarSolicitud(sol, btn) {
           notas: sol.notas || '',
           createdAt: serverTs(),
           solicitudId: sol.id,
-          solicitudCodigo: sol.codigo || ''
+          solicitudCodigo: sol.codigo || '',
+          bloqueaZona: !!(String(s.provincia || '').trim() && String(s.localidad || '').trim())
         }));
         tx.update(solRef, { estado: 'aceptada', respuesta: { resueltoEn: serverTs() } });
         tx.set(porEntregarRef(db, sol.id), porEntregar(codigo, codigoHash));
@@ -3307,7 +3238,8 @@ function aceptarSolicitud(sol, btn) {
         nombre: `${s.nombre || ''} — ${s.negocio || ''}`,
         codigo,
         whatsapp: s.whatsapp,
-        mayoristaData: s
+        mayoristaData: { ...s, bloqueaZona: !!(String(s.provincia || '').trim() && String(s.localidad || '').trim()) },
+        mayoristaId: codigoHash
       });
     } catch (e) {
       if (!manejarErrorStaff(e)) alert('No se pudo aceptar: ' + e.message);
@@ -3359,11 +3291,11 @@ function eliminarSolicitud(sol, btn) {
 
 /* Modal código genérico */
 let _mcCodigoActual = '';
-let _mcZonaData = null;
+let _mcMayoristaId = null;
 
-function mostrarModalCodigo({ titulo, nombre, codigo, whatsapp, mayoristaData }) {
+function mostrarModalCodigo({ titulo, nombre, codigo, whatsapp, mayoristaData, mayoristaId }) {
   _mcCodigoActual = codigo;
-  _mcZonaData = mayoristaData || null;
+  _mcMayoristaId = mayoristaId || null;
   document.getElementById('mc-titulo').textContent = titulo;
   document.getElementById('mc-nombre').textContent = nombre;
   document.getElementById('mc-codigo').textContent = codigo;
@@ -3381,21 +3313,12 @@ function mostrarModalCodigo({ titulo, nombre, codigo, whatsapp, mayoristaData })
 
   const zonaBlock = document.getElementById('mc-zona-block');
   const zonaStatus = document.getElementById('mc-zona-status');
-  const zonaBtn = document.getElementById('mc-zona-btn');
   zonaStatus.style.display = 'none';
-  zonaBtn.disabled = false;
-  zonaBtn.textContent = 'Bloquear zona para minoristas';
-
-  if (mayoristaData && mayoristaData.provincia && mayoristaData.localidad) {
+  if (mayoristaId && mayoristaData && mayoristaData.provincia && mayoristaData.localidad) {
     document.getElementById('mc-zona-label').textContent = `${mayoristaData.localidad}, ${mayoristaData.provincia}`;
-    const norm = v => String(v || '').trim().toLowerCase();
-    const yaBloqueada = data && data.zonas_mayoristas && data.zonas_mayoristas.some(z =>
-      norm(z.provincia) === norm(mayoristaData.provincia) &&
-      (z.localidades || []).some(l => norm(l) === norm(mayoristaData.localidad)));
-    if (yaBloqueada) {
-      zonaBtn.disabled = true;
-      zonaBtn.textContent = '✓ Zona ya bloqueada';
-    }
+    const check = document.getElementById('mc-zona-check');
+    check.checked = window.CattCore.mayoristaBloqueaZona(mayoristaData, (data && data.zonas_mayoristas) || []);
+    check.disabled = false;
     zonaBlock.style.display = 'block';
   } else {
     zonaBlock.style.display = 'none';
@@ -3404,64 +3327,169 @@ function mostrarModalCodigo({ titulo, nombre, codigo, whatsapp, mayoristaData })
   document.getElementById('modal-codigo').style.display = 'flex';
 }
 
-async function bloquearZonaDeModal() {
-  if (!_mcZonaData) return;
-  const btn = document.getElementById('mc-zona-btn');
+async function cambiarBloqueoDesdeModal(check) {
+  if (!_mcMayoristaId) return;
   const status = document.getElementById('mc-zona-status');
-  btn.disabled = true;
-  btn.textContent = 'Bloqueando...';
-  status.style.display = 'none';
-  try {
-    await bloquearZonaMinoristas(_mcZonaData);
-    btn.textContent = '✓ Zona bloqueada';
-    status.textContent = 'Cambio publicado. Los minoristas de esta zona ya no pueden comprar.';
-    status.style.color = '#060';
-    status.style.display = 'block';
-  } catch (e) {
-    btn.disabled = false;
-    btn.textContent = 'Reintentar';
-    status.textContent = 'Error: ' + e.message;
-    status.style.color = '#900';
-    status.style.display = 'block';
-    console.error(e);
-  }
+  check.disabled = true;
+  const ok = await cambiarBloqueoZona(_mcMayoristaId, check.checked, { confirmar: false });
+  check.disabled = false;
+  if (!ok) check.checked = !check.checked;
+  status.textContent = ok
+    ? (check.checked ? 'Zona bloqueada: se publica en unos segundos.' : 'Zona liberada: se publica en unos segundos.')
+    : 'No se pudo cambiar. Probá de nuevo desde "Mayoristas activos".';
+  status.style.color = ok ? '#060' : '#900';
+  status.style.display = 'block';
 }
 
-/* Agrega la zona del mayorista a data.zonas_mayoristas y publica productos.json */
-async function bloquearZonaMinoristas(m) {
-  if (!data) throw new Error('No hay datos cargados. Recargá.');
-  const prov = String(m.provincia || '').trim();
-  const loc = String(m.localidad || '').trim();
-  if (!prov || !loc) throw new Error('Falta provincia o localidad.');
+/* ============ Zonas = mayoristas activos ============
+   data.zonas_mayoristas (lo que lee la tienda) se calcula SIEMPRE desde
+   mayoristas_activos: una zona por mayorista con bloqueaZona, con sus datos.
+   Cada alta, edición, baja o cambio del tilde publica la lista de nuevo.
+   Si lo publicado no coincide (p. ej. mayoristas cargados antes de este
+   cambio, o una baja hecha desde otra pestaña), se muestra un aviso con los
+   cambios y un botón para publicarlos. */
+let mayoristasCargados = false;
+let publicarZonasAlCambiar = false;
 
-  data.zonas_mayoristas = data.zonas_mayoristas || [];
-  const norm = v => String(v || '').trim().toLowerCase();
-  let zona = data.zonas_mayoristas.find(z => norm(z.provincia) === norm(prov));
-  const contactoMayorista = {
-    nombre: (m.nombre || '') + (m.negocio ? ' — ' + m.negocio : ''),
-    telefono: m.telefono || '',
-    whatsapp: m.whatsapp || '',
-    direccion: (m.direccion || '') + (m.codigoPostal ? ' (CP ' + m.codigoPostal + ')' : '')
+function zonasCalculadas() {
+  return window.CattCore.zonasDesdeMayoristas(mayoristasActivos, (data && data.zonas_mayoristas) || []);
+}
+
+function hayMayoristasSinTilde() {
+  return mayoristasActivos.some(m => typeof m.bloqueaZona !== 'boolean');
+}
+
+/* Cambios entre lo publicado y lo calculado, por localidad. */
+function diferenciasZonas() {
+  const porLoc = (zonas) => {
+    const m = new Map();
+    (zonas || []).forEach(z => (z.localidades || []).forEach(l => {
+      const k = `${String(l).trim()}, ${String(z.provincia || '').trim()}`;
+      if (!m.has(k)) m.set(k, (z.mayorista && z.mayorista.nombre) || '');
+    }));
+    return m;
   };
-  if (zona) {
-    zona.localidades = zona.localidades || [];
-    if (!zona.localidades.some(l => norm(l) === norm(loc))) zona.localidades.push(loc);
-    if (!zona.mayorista || !zona.mayorista.nombre) zona.mayorista = contactoMayorista;
-  } else {
-    data.zonas_mayoristas.push({ provincia: prov, localidades: [loc], mayorista: contactoMayorista });
-  }
-  markDirty();
-  if (typeof renderZonas === 'function') renderZonas();
-  /* Publicar inmediatamente para que tome efecto ya */
-  const ok = await publishChanges();
-  if (!ok) throw new Error('La zona quedó marcada pero no se publicó (ver el aviso anterior). Publicá desde la barra superior.');
+  const antes = porLoc(data && data.zonas_mayoristas);
+  const despues = porLoc(zonasCalculadas());
+  const bloquear = [], liberar = [], cambian = [];
+  despues.forEach((may, k) => {
+    if (!antes.has(k)) bloquear.push(`${k} → ${may}`);
+    else if (antes.get(k) !== may) cambian.push(`${k}: ${antes.get(k)} → ${may}`);
+  });
+  antes.forEach((may, k) => { if (!despues.has(k)) liberar.push(`${k} (hoy muestra a ${may || 'nadie'})`); });
+  return { bloquear, liberar, cambian };
+}
+
+function zonasDesincronizadas() {
+  if (!data || !mayoristasCargados) return false;
+  return JSON.stringify(zonasCalculadas()) !== JSON.stringify(data.zonas_mayoristas || []);
+}
+
+function renderAvisoZonas() {
+  const pendiente = zonasDesincronizadas();
+  const dif = pendiente ? diferenciasZonas() : null;
+  document.querySelectorAll('.zonas-aviso').forEach(cont => {
+    cont.textContent = '';
+    if (!pendiente) return;
+    const box = document.createElement('div');
+    box.className = 'msg-info err zonas-pendientes';
+    box.style.marginBottom = '16px';
+    const t = document.createElement('div');
+    t.style.fontWeight = '500';
+    t.textContent = 'Las zonas publicadas en la tienda no coinciden con los mayoristas activos.';
+    box.appendChild(t);
+    const grupos = [
+      ['Se bloquean', dif.bloquear],
+      ['Se liberan (vuelven a comprar los minoristas)', dif.liberar],
+      ['Cambia el mayorista que se muestra', dif.cambian]
+    ];
+    grupos.forEach(([titulo, items]) => {
+      if (!items.length) return;
+      const h = document.createElement('div');
+      h.style.marginTop = '8px';
+      h.textContent = titulo + ':';
+      const ul = document.createElement('ul');
+      ul.style.cssText = 'margin:4px 0 0 18px;list-style:disc;';
+      items.forEach(x => { const li = document.createElement('li'); li.textContent = x; ul.appendChild(li); });
+      box.append(h, ul);
+    });
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.style.marginTop = '12px';
+    btn.textContent = 'Publicar zonas';
+    btn.onclick = () => publicarZonas();
+    box.appendChild(btn);
+    cont.appendChild(box);
+  });
+}
+
+/* Guarda el tilde de los mayoristas que todavía no lo tienen (respetando lo
+   publicado) y publica las zonas calculadas en productos.json. */
+function publicarZonas() {
+  return unaVez('zonas', async () => {
+    if (!data) return false;
+    try {
+      const vigentes = data.zonas_mayoristas || [];
+      const sinTilde = mayoristasActivos.filter(m => typeof m.bloqueaZona !== 'boolean');
+      const nuevas = zonasCalculadas();
+      if (sinTilde.length) {
+        const db = await staffDb();
+        const batch = db.batch();
+        sinTilde.forEach(m => batch.update(db.collection('mayoristas_activos').doc(m.id),
+          { bloqueaZona: window.CattCore.mayoristaBloqueaZona(m, vigentes) }));
+        await batch.commit();
+      }
+      data.zonas_mayoristas = nuevas;
+      markDirty();
+      renderZonas();
+      return await publishChanges();
+    } catch (e) {
+      if (!manejarErrorStaff(e)) alert('No se pudieron publicar las zonas: ' + e.message);
+      return false;
+    }
+  });
+}
+
+/* Se llama con cada cambio de mayoristas_activos. Publica solo si el cambio
+   lo hizo esta pestaña y no quedan mayoristas viejos sin tilde (esos se
+   publican a mano desde el aviso, viendo antes qué cambia). */
+async function alCambiarMayoristas() {
+  mayoristasCargados = true;
+  renderZonas();
+  if (!publicarZonasAlCambiar || !zonasDesincronizadas() || hayMayoristasSinTilde()) return;
+  publicarZonasAlCambiar = false;
+  const ok = await publicarZonas();
+  /* Si hubo otro cambio mientras se publicaba, se publica ese también. */
+  if (ok && zonasDesincronizadas() && !hayMayoristasSinTilde()) await publicarZonas();
+  renderAvisoZonas();
+}
+
+async function cambiarBloqueoZona(id, bloquea, { confirmar = true } = {}) {
+  const m = mayoristasActivos.find(x => x.id === id) || {};
+  const lugar = [m.localidad, m.provincia].filter(Boolean).join(', ') || 'su localidad';
+  if (confirmar && !confirm(bloquea
+    ? `¿Bloquear las ventas minoristas en ${lugar}?\n\nLos minoristas de esa localidad van a ver los datos de este mayorista.`
+    : `¿Liberar ${lugar}?\n\nLos minoristas de esa localidad vuelven a poder comprar en la tienda.`)) return false;
+  let ok = false;
+  await unaVez('act:' + id, async () => {
+    try {
+      const db = await staffDb();
+      publicarZonasAlCambiar = true;
+      await db.collection('mayoristas_activos').doc(id).update({ bloqueaZona: !!bloquea });
+      ok = true;
+    } catch (e) {
+      publicarZonasAlCambiar = false;
+      if (!manejarErrorStaff(e)) alert('Error: ' + e.message);
+    }
+  });
+  return ok;
 }
 
 function cerrarModalCodigo() {
   document.getElementById('modal-codigo').style.display = 'none';
   document.getElementById('mc-codigo').textContent = '···';
   _mcCodigoActual = '';
-  _mcZonaData = null;
+  _mcMayoristaId = null;
 }
 
 async function copiarCodigo(ev) {
@@ -3541,7 +3569,8 @@ function crearMayoristaManual() {
         createdAt: serverTs(),
         manual: true,
         solicitudId: codigoSol,
-        solicitudCodigo: codigoSol
+        solicitudCodigo: codigoSol,
+        bloqueaZona: !!(solicitanteData.provincia && solicitanteData.localidad)
       }));
       batch.set(porEntregarRef(db, codigoSol), porEntregar(codigo, codigoHash));
       batch.set(db.collection('solicitudes_mayoristas').doc(codigoSol), {
@@ -3553,6 +3582,7 @@ function crearMayoristaManual() {
         respuesta: { resueltoEn: serverTs() },
         manual: true
       });
+      publicarZonasAlCambiar = true;
       await batch.commit();
 
       mostrarModalCodigo({
@@ -3560,7 +3590,8 @@ function crearMayoristaManual() {
         nombre: `${nombre} — ${negocio}`,
         codigo,
         whatsapp: wa,
-        mayoristaData: solicitanteData
+        mayoristaData: { ...solicitanteData, bloqueaZona: !!(solicitanteData.provincia && solicitanteData.localidad) },
+        mayoristaId: codigoHash
       });
       clearAM();
     } catch (e) {
@@ -3597,6 +3628,7 @@ async function loadActivos() {
       renderActivos();
       /* El aviso de zona duplicada en Solicitudes usa mayoristasActivos */
       renderSolicitudes();
+      alCambiarMayoristas();
     }, err => {
       if (manejarErrorStaff(err)) return;
       statusEl.className = 'msg-info err';
@@ -3680,35 +3712,20 @@ function renderActivos() {
     acts.appendChild(btnEdit);
 
     if (m.provincia && m.localidad) {
-      const norm = v => String(v || '').trim().toLowerCase();
-      const yaBloqueada = data && data.zonas_mayoristas && data.zonas_mayoristas.some(z =>
-        norm(z.provincia) === norm(m.provincia) &&
-        (z.localidades || []).some(l => norm(l) === norm(m.localidad)));
-      if (yaBloqueada) {
-        const badge = document.createElement('button');
-        badge.textContent = '✓ Zona bloqueada';
-        badge.disabled = true;
-        badge.style.opacity = '0.7';
-        badge.style.cursor = 'default';
-        acts.appendChild(badge);
-      } else {
-        const btnZona = document.createElement('button');
-        btnZona.textContent = 'Bloquear zona';
-        btnZona.onclick = async () => {
-          if (!confirm(`Bloquear ventas minoristas en ${m.localidad}, ${m.provincia}?\n\nLos minoristas de esa zona serán derivados a este mayorista.`)) return;
-          btnZona.disabled = true;
-          btnZona.textContent = 'Bloqueando...';
-          try {
-            await bloquearZonaMinoristas(m);
-            btnZona.textContent = '✓ Bloqueada';
-          } catch (e) {
-            alert('Error: ' + e.message);
-            btnZona.disabled = false;
-            btnZona.textContent = 'Bloquear zona';
-          }
-        };
-        acts.appendChild(btnZona);
-      }
+      const lbl = document.createElement('label');
+      lbl.className = 'zona-toggle';
+      lbl.style.cssText = 'display:inline-flex;gap:6px;align-items:center;font-size:0.78rem;cursor:pointer;';
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.checked = window.CattCore.mayoristaBloqueaZona(m, (data && data.zonas_mayoristas) || []);
+      chk.onchange = async () => {
+        chk.disabled = true;
+        const ok = await cambiarBloqueoZona(m.id, chk.checked);
+        if (!ok) chk.checked = !chk.checked;
+        chk.disabled = false;
+      };
+      lbl.append(chk, document.createTextNode('Bloquea su zona'));
+      acts.appendChild(lbl);
     }
 
     const btnRegen = document.createElement('button');
@@ -3749,6 +3766,7 @@ function editarActivo(m) {
   return unaVez('act:' + m.id, async () => {
     try {
       const db = await staffDb();
+      publicarZonasAlCambiar = true;
       await db.collection('mayoristas_activos').doc(m.id).update(cambios);
     } catch (e) { if (!manejarErrorStaff(e)) alert('Error: ' + e.message); }
   });
@@ -3787,7 +3805,8 @@ function regenerarCodigo(m, btn) {
         nombre: `${datos.nombre || ''} — ${datos.negocio || ''}`,
         codigo: nuevoCodigo,
         whatsapp: datos.whatsapp,
-        mayoristaData: datos
+        mayoristaData: datos,
+        mayoristaId: nuevoHash
       });
     } catch (e) {
       if (!manejarErrorStaff(e)) alert('Error: ' + e.message);
@@ -3806,6 +3825,7 @@ function eliminarActivo(m, btn) {
       const batch = db.batch();
       batch.delete(db.collection('mayoristas_activos').doc(m.id));
       if (m.solicitudId) batch.delete(porEntregarRef(db, m.solicitudId));
+      publicarZonasAlCambiar = true;
       await batch.commit();
     } catch (e) {
       if (!manejarErrorStaff(e)) alert('Error: ' + e.message);

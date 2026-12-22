@@ -750,6 +750,48 @@
     });
   }
 
+  /* ---------- Zonas bloqueadas para minoristas ----------
+     Se calculan SIEMPRE desde los mayoristas activos: una zona por mayorista
+     que bloquea su localidad, con SUS datos de contacto. Antes era una lista
+     aparte que no se enteraba de bajas ni ediciones (mostraba mayoristas
+     borrados y agrupaba toda una provincia bajo el primero). */
+  const normZona = (s) => String(s || '').trim().toLowerCase();
+
+  /* La zona (con el mayorista) de una localidad, o null si está libre. */
+  function zonaDeLocalidad(zonas, provincia, localidad) {
+    if (!provincia || !localidad) return null;
+    return (zonas || []).find(z => normZona(z.provincia) === normZona(provincia)
+      && (z.localidades || []).some(l => normZona(l) === normZona(localidad))) || null;
+  }
+
+  /* bloqueaZona: true/false explícito. Sin el campo (mayoristas cargados antes
+     de este cambio) se respeta lo publicado: bloquea si su localidad ya
+     figuraba en las zonas vigentes. */
+  function mayoristaBloqueaZona(m, zonasVigentes) {
+    if (typeof m.bloqueaZona === 'boolean') return m.bloqueaZona;
+    return !!zonaDeLocalidad(zonasVigentes, m.provincia, m.localidad);
+  }
+
+  function zonasDesdeMayoristas(mayoristas, zonasVigentes) {
+    return (mayoristas || [])
+      .filter(m => String(m.provincia || '').trim() && String(m.localidad || '').trim()
+        && mayoristaBloqueaZona(m, zonasVigentes))
+      .map(m => ({
+        provincia: String(m.provincia).trim(),
+        localidades: [String(m.localidad).trim()],
+        mayorista: {
+          nombre: (m.nombre || '') + (m.negocio ? ' — ' + m.negocio : ''),
+          telefono: m.telefono || '',
+          whatsapp: m.whatsapp || '',
+          direccion: (m.direccion || '') + (m.codigoPostal ? ' (CP ' + m.codigoPostal + ')' : '')
+        }
+      }))
+      /* Orden estable: así el JSON publicado no cambia solo por el orden en
+         que Firestore devuelve los documentos. */
+      .sort((a, b) => (a.provincia + '|' + a.localidades[0] + '|' + a.mayorista.nombre)
+        .localeCompare(b.provincia + '|' + b.localidades[0] + '|' + b.mayorista.nombre));
+  }
+
   window.CattCore = Object.freeze({
     esc, imgSrc, cssUrl, waNum, waLink, sanitizeInput,
     genCodigo, normalizarCodigo, RE_CODIGO_PEDIDO, RE_CODIGO_SOLICITUD, LARGO_CODIGO,
@@ -766,6 +808,7 @@
     claveMes, contarEstadistica,
     tieneStockCargado, tallesConStock, tallesVisibles, cargarStockTodo,
     normColor, colorDelCatalogo, productoPorId, codigoArticulo,
-    normalizarCelular, mostrarCelular
+    normalizarCelular, mostrarCelular,
+    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas
   });
 })();

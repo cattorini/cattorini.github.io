@@ -2060,7 +2060,7 @@ async function init() {
   updateCartCount();
 
   const valido = await validarPerfilPersistido();
-  const { perfil, zonaStatus } = getPerfilActual();
+  const { perfil } = getPerfilActual();
 
   if (!perfil || !valido) {
     if (motivoPerfilInvalido === 'error') {
@@ -2073,16 +2073,25 @@ async function init() {
       showModal();
     }
     renderPerfilBadge();
-  } else if (perfil === 'minorista' && zonaStatus === 'bloqueada') {
+  } else if (perfil === 'minorista') {
+    /* La zona se vuelve a revisar en cada visita: un mayorista nuevo bloquea a
+       quien ya había entrado como minorista, y uno dado de baja la libera. */
     const localidad = localStorage.getItem(LS_LOCALIDAD) || '';
-    const [loc, prov] = localidad.split(',').map(s => s.trim());
-    const zona = (DATA.zonas_mayoristas || []).find(z =>
-      normalizar(z.provincia) === normalizar(prov) &&
-      (z.localidades || []).some(l => normalizar(l) === normalizar(loc))
-    );
-    renderPerfilBadge();
-    if (zona) renderZonaBloqueada(zona);
-    else { limpiarPerfil(); showModal(); }
+    const coma = localidad.lastIndexOf(',');
+    const loc = coma >= 0 ? localidad.slice(0, coma).trim() : '';
+    const prov = coma >= 0 ? localidad.slice(coma + 1).trim() : '';
+    const zona = window.CattCore.zonaDeLocalidad(DATA.zonas_mayoristas, prov, loc);
+    if (!loc || !prov) {
+      limpiarPerfil(); showModal(); renderPerfilBadge();
+    } else if (zona) {
+      setPerfil('minorista', { zonaStatus: 'bloqueada' });
+      renderPerfilBadge();
+      renderZonaBloqueada(zona);
+    } else {
+      setPerfil('minorista', { zonaStatus: 'libre' });
+      renderPerfilBadge();
+      renderCatalog();
+    }
   } else {
     renderPerfilBadge();
     renderCatalog();
