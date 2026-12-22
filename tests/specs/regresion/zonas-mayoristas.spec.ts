@@ -60,11 +60,14 @@ test.describe('Zonas bloqueadas desde mayoristas activos @regresion @mayorista',
     await expect(aviso).toContainText('Pontevedra, Buenos Aires: Karina — Celiropa → Ana — Ana SRL');
     await expect(aviso).toContainText('Mar del Plata, Buenos Aires: Karina — Celiropa → Carla — Carla SRL');
     await expect(aviso).toContainText('Laprida, Buenos Aires (hoy muestra a Karina — Celiropa)');
-    await expect(aviso).not.toContainText('Maipú');   // el cliente no lo había bloqueado
+    // el cliente no lo había bloqueado: compra, pero sin la bonificación de zona libre
+    await expect(aviso).toContainText(/sin la bonificación[\s\S]*Maipú, Buenos Aires/);
 
     await aviso.getByRole('button', { name: 'Publicar zonas' }).click();
     await expect(aviso).toBeHidden();
     expect(resumen(zonasPublicadas(page))).toEqual(['Mar del Plata=Carla — Carla SRL', 'Pontevedra=Ana — Ana SRL']);
+    expect(JSON.parse(getGithubFile(page, 'productos.json') || '{}').localidades_con_mayorista)
+      .toEqual([{ provincia: 'Buenos Aires', localidad: 'Maipú' }]);
     const act = await getCollection(page, 'mayoristas_activos');
     expect([act.h1.bloqueaZona, act.h2.bloqueaZona, act.h3.bloqueaZona]).toEqual([true, false, true]);
     await expect(page.locator('#zonas-list')).not.toContainText('Karina');

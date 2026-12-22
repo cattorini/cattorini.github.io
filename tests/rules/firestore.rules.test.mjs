@@ -324,6 +324,33 @@ describe('pedidos — creación pública validada', () => {
     await assertFails(publico.doc('pedidos/ABCDE23456XV').set(pedidoValido('ABCDE23456XV', {
       metodoPago: 'mercadopago', subtotal: 79000, descuentoPago: 7900, envio: 0, total: 71100 })));
   });
+  /* Retiro en sucursal: 13% en cadena después del de forma de pago.
+     79000 − 7900 (10%) = 71100 → 13% = 9243 → total 61857. */
+  test('acepta descuento por retiro en cadena con el de forma de pago', async () => {
+    await assertSucceeds(publico.doc('pedidos/ABCDE23456RA').set(pedidoValido('ABCDE23456RA', {
+      metodoPago: 'local', subtotal: 79000, descuentoPago: 7900, descuentoRetiro: 9243, envio: 0, total: 61857 })));
+  });
+  test('acepta descuento por retiro pagando con MercadoPago', async () => {
+    await assertSucceeds(publico.doc('pedidos/ABCDE23456RB').set(pedidoValido('ABCDE23456RB', {
+      metodoPago: 'mercadopago', subtotal: 79000, descuentoRetiro: 10270, envio: 0, total: 68730 })));
+  });
+  test('rechaza descuento por retiro con envío', async () => {
+    await assertFails(publico.doc('pedidos/ABCDE23456RC').set(pedidoValido('ABCDE23456RC', {
+      modalidad: 'envio', pagaEnLocal: false, metodoPago: 'qr', subtotal: 79000, descuentoRetiro: 10270, envio: 0, total: 68730 })));
+  });
+  test('rechaza descuento por retiro a un mayorista', async () => {
+    await assertFails(publico.doc('pedidos/ABCDE23456RD').set(pedidoValido('ABCDE23456RD', {
+      cliente: { ...clienteValido(), perfil: 'mayorista' },
+      metodoPago: 'convenir', subtotal: 79000, descuentoRetiro: 10270, envio: 0, total: 68730 })));
+  });
+  test('rechaza descuento por retiro mayor al 20%', async () => {
+    await assertFails(publico.doc('pedidos/ABCDE23456RE').set(pedidoValido('ABCDE23456RE', {
+      metodoPago: 'local', subtotal: 79000, descuentoRetiro: 30000, envio: 0, total: 49000 })));
+  });
+  test('rechaza total que no descuenta el retiro', async () => {
+    await assertFails(publico.doc('pedidos/ABCDE23456RF').set(pedidoValido('ABCDE23456RF', {
+      metodoPago: 'local', subtotal: 79000, descuentoRetiro: 10270, envio: 0, total: 79000 })));
+  });
   test('rechaza un método de pago desconocido', async () => {
     await assertFails(publico.doc('pedidos/ABCDE23456XU').set(pedidoValido('ABCDE23456XU', { metodoPago: 'regalo' })));
   });

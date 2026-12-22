@@ -946,6 +946,7 @@ function showDetail(o) {
   const esMay = (o.cliente || {}).perfil === 'mayorista';
   addTot(esMay && o.iva ? 'Subtotal sin IVA' : 'Subtotal', o.subtotal);
   if (o.descuentoPago) addTot('Descuento por forma de pago', -o.descuentoPago);
+  if (o.descuentoRetiro) addTot('Descuento por retiro en sucursal', -o.descuentoRetiro);
   if (o.iva) addTot('IVA', o.iva);
   if (o.modalidad === 'envio' && !esMay) addTot('Envío', o.envio);
   addTot(esMay && o.iva ? 'Total con IVA' : 'Total', o.total, 'total');

@@ -1694,6 +1694,8 @@ function renderTotals() {
     perfil, entrega, transportista: DATA.config.envio.transportista
   });
   actualizarMinimoMayorista(perfil, t.subtotal);
+  const pctRetiro = perfil === 'minorista' ? window.CattCore.descuentoRetiro(DATA.config) : 0;
+  document.getElementById('tog-retiro').textContent = pctRetiro > 0 ? `Retiro en local · −${pctRetiro}%` : 'Retiro en local';
 }
 
 /* Mínimo de compra mayorista — si no llega, avisar y bloquear "Confirmar
@@ -1928,7 +1930,7 @@ async function enviarPedido() {
   const localidadPerfil = localStorage.getItem(LS_LOCALIDAD) || '';
 
   metodoPago = window.CattCore.metodoValido(metodoPago, entrega, DATA.config, cart_perfil);
-  const { subtotal, descuentoPago, iva, envio, total } = window.CattCore.calcularTotales({
+  const { subtotal, descuentoPago, descuentoRetiro, iva, envio, total } = window.CattCore.calcularTotales({
     cart, perfil: cart_perfil, entrega, metodoPago, config: DATA.config
   });
 
@@ -1948,7 +1950,7 @@ async function enviarPedido() {
       /* Más combinaciones talle/color de una misma prenda que las que
          admite el checkout online: se ofrece el pedido completo por WhatsApp. */
       const texto = window.CattCore.textoPedidoWhatsApp(cart, {
-        perfil: cart_perfil, nombre, negocio, entrega, direccion, localidad, provincia, cp, nota
+        perfil: cart_perfil, nombre, negocio, entrega, direccion, localidad, provincia, cp, nota, config: DATA.config
       });
       window.CattCore.mostrarPedidoPorWhatsApp((DATA.negocio && DATA.negocio.whatsapp) || '', e.message, texto);
       return;
@@ -1991,6 +1993,7 @@ async function enviarPedido() {
     metodoPago,
     pagaEnLocal: metodoPago === 'local',
     subtotal, descuentoPago, iva, envio, total,
+    ...(descuentoRetiro > 0 ? { descuentoRetiro } : {}),
     nota,
     estado: 'pendiente'
   };

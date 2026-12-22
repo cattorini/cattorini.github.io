@@ -450,6 +450,7 @@ function renderPedido(doc) {
   };
   addT(esMayorista && d.iva ? 'Subtotal sin IVA' : 'Subtotal', d.subtotal);
   if (d.descuentoPago) addT('Descuento por forma de pago', -d.descuentoPago);
+  if (d.descuentoRetiro) addT('Descuento por retiro en sucursal', -d.descuentoRetiro);
   if (d.iva) addT('IVA', d.iva);
   if (d.modalidad === 'envio' && !esMayorista) addT('Envío', d.envio);
   addT(esMayorista && d.iva ? 'Total con IVA' : 'Total', d.total, 'total');

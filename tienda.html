@@ -196,6 +196,7 @@
       font-size: 0.78rem; letter-spacing: 0.05em;
       text-align: center;
     }
+    .info-banner.promo-retiro { background: #800020; font-weight: 500; }
 
     /* Catalog */
     main {
@@ -642,6 +643,7 @@
     <button class="search-clear" id="search-clear" type="button">×</button>
   </div>
   <div class="info-banner" id="info-envio">···</div>
+  <div class="info-banner promo-retiro" id="promo-retiro" style="display:none;"></div>
 </header>
 
 <div class="curtain" id="curtain"></div>
@@ -1056,11 +1058,7 @@ async function submitLocalidad() {
     return;
   }
 
-  const zonas = DATA.zonas_mayoristas || [];
-  const matchZona = zonas.find(z => {
-    if (normalizar(z.provincia) !== normalizar(prov)) return false;
-    return (z.localidades || []).some(l => normalizar(l) === normalizar(loc));
-  });
+  const matchZona = window.CattCore.zonaDeLocalidad(DATA.zonas_mayoristas, prov, loc);
 
   if (matchZona) {
     setPerfil('minorista', { localidad: `${loc}, ${prov}`, zonaStatus: 'bloqueada' });
@@ -1068,7 +1066,8 @@ async function submitLocalidad() {
     renderPerfilBadge();
     renderZonaBloqueada(matchZona);
   } else {
-    setPerfil('minorista', { localidad: `${loc}, ${prov}`, zonaStatus: 'libre' });
+    /* Con un mayorista que no bloquea su zona: compra, pero sin bonificación. */
+    setPerfil('minorista', { localidad: `${loc}, ${prov}`, zonaStatus: window.CattCore.estadoZona(DATA, prov, loc) });
     hideModal();
     renderPerfilBadge();
     renderCatalog();
@@ -1239,7 +1238,19 @@ function renderTalleStrip() {
   });
 }
 
+/* Descuento por retiro en sucursal: solo minoristas. */
+function renderPromoRetiro() {
+  const el = document.getElementById('promo-retiro');
+  const { perfil } = getPerfilActual();
+  const pct = window.CattCore.descuentoRetiro(DATA.config);
+  if (perfil !== 'minorista' || pct <= 0) { el.style.display = 'none'; return; }
+  const dir = (DATA.negocio && DATA.negocio.direccion_corta) || 'nuestro local';
+  el.textContent = `${pct}% de descuento retirando en nuestra sucursal (${dir}). Se suma a los demás descuentos.`;
+  el.style.display = 'block';
+}
+
 function renderInfoEnvio() {
+  renderPromoRetiro();
   const banner = document.getElementById('info-envio');
   const env = DATA.config.envio;
   const { perfil } = getPerfilActual();
@@ -1630,6 +1641,8 @@ function renderTotals() {
     perfil, entrega, transportista: DATA.config.envio.transportista
   });
   actualizarMinimoMayorista(perfil, t.subtotal);
+  const pctRetiro = perfil === 'minorista' ? window.CattCore.descuentoRetiro(DATA.config) : 0;
+  document.getElementById('tog-retiro').textContent = pctRetiro > 0 ? `Retiro en local · −${pctRetiro}%` : 'Retiro en local';
 }
 
 /* Mínimo de compra mayorista — si no llega, avisar y bloquear "Confirmar
@@ -1873,7 +1886,7 @@ async function enviarPedido() {
   const localidadPerfil = localStorage.getItem(LS_LOCALIDAD) || '';
 
   metodoPago = window.CattCore.metodoValido(metodoPago, entrega, DATA.config, cart_perfil);
-  const { subtotal, descuentoPago, iva, envio, total } = window.CattCore.calcularTotales({
+  const { subtotal, descuentoPago, descuentoRetiro, iva, envio, total } = window.CattCore.calcularTotales({
     cart, perfil: cart_perfil, entrega, metodoPago, config: DATA.config
   });
 
@@ -1894,7 +1907,7 @@ async function enviarPedido() {
       /* Más combinaciones talle/color de una misma prenda que las que
          admite el checkout online: se ofrece el pedido completo por WhatsApp. */
       const texto = window.CattCore.textoPedidoWhatsApp(cart, {
-        perfil: cart_perfil, nombre, negocio, entrega, direccion, localidad, provincia, cp, nota
+        perfil: cart_perfil, nombre, negocio, entrega, direccion, localidad, provincia, cp, nota, config: DATA.config
       });
       window.CattCore.mostrarPedidoPorWhatsApp((DATA.negocio && DATA.negocio.whatsapp) || '', e.message, texto);
       return;
@@ -1937,6 +1950,7 @@ async function enviarPedido() {
     metodoPago,
     pagaEnLocal: metodoPago === 'local',
     subtotal, descuentoPago, iva, envio, total,
+    ...(descuentoRetiro > 0 ? { descuentoRetiro } : {}),
     nota,
     estado: 'pendiente'
   };
@@ -2088,7 +2102,7 @@ async function init() {
       renderPerfilBadge();
       renderZonaBloqueada(zona);
     } else {
-      setPerfil('minorista', { zonaStatus: 'libre' });
+      setPerfil('minorista', { zonaStatus: window.CattCore.estadoZona(DATA, prov, loc) });
       renderPerfilBadge();
       renderCatalog();
     }

@@ -327,7 +327,8 @@
       const dir = [d.direccion, d.localidad, d.provincia, d.cp && ('CP ' + d.cp)].filter(Boolean).join(', ');
       if (dir) lineas.push('Dirección: ' + dir);
     } else if (d.entrega) {
-      lineas.push('Entrega: Retiro en el local');
+      const pctRetiro = d.perfil === 'minorista' ? descuentoRetiro(d.config) : 0;
+      lineas.push('Entrega: Retiro en el local' + (pctRetiro > 0 ? ' (' + pctRetiro + '% de descuento por retiro)' : ''));
     }
     if (d.nota) lineas.push('Nota: ' + d.nota);
     return lineas.join('\n');
@@ -423,6 +424,10 @@
 
   const descuentoContado = (config) => num(config && config.pago && config.pago.descuento_contado, 0);
   const ivaMayorista = (config) => num(config && config.mayoristas && config.mayoristas.iva_pct, 21);
+  /* Descuento por retirar en la sucursal (solo minoristas). Se acumula: va
+     DESPUÉS del de forma de pago, sobre lo que queda. Mismo cálculo en el
+     Worker de pagos (lfs-pagos, tenants/cattorini.js) y tope en firestore.rules. */
+  const descuentoRetiro = (config) => num(config && config.minoristas && config.minoristas.descuento_retiro, 0);
 
   /* Medios de pago que puede elegir un minorista según la entrega. */
   function mediosDePago(entrega, config) {
@@ -495,12 +500,20 @@
     if (perfil === 'mayorista') {
       const ivaPct = ivaMayorista(config);
       const iva = Math.round(subtotal * ivaPct / 100);
-      return { subtotal, descuentoPct: 0, descuentoPago: 0, ivaPct, iva, envio: 0, total: subtotal + iva };
+      return { subtotal, descuentoPct: 0, descuentoPago: 0, descuentoRetiroPct: 0, descuentoRetiro: 0, ivaPct, iva, envio: 0, total: subtotal + iva };
     }
     const descuentoPct = (metodoPago === 'local' || metodoPago === 'qr') ? descuentoContado(config) : 0;
     const descuentoPago = Math.round(subtotal * descuentoPct / 100);
+    /* En cadena: cada descuento se aplica sobre lo que dejó el anterior. */
+    const descuentoRetiroPct = entrega === 'retiro' ? descuentoRetiro(config) : 0;
+    const descuentoRetiroMonto = Math.round((subtotal - descuentoPago) * descuentoRetiroPct / 100);
     const envio = entrega === 'envio' ? (subtotal >= env.gratis_desde ? 0 : env.costo_estandar) : 0;
-    return { subtotal, descuentoPct, descuentoPago, ivaPct: 0, iva: 0, envio, total: subtotal - descuentoPago + envio };
+    return {
+      subtotal, descuentoPct, descuentoPago,
+      descuentoRetiroPct, descuentoRetiro: descuentoRetiroMonto,
+      ivaPct: 0, iva: 0, envio,
+      total: subtotal - descuentoPago - descuentoRetiroMonto + envio
+    };
   }
 
   /* Filas de totales, iguales en la tienda y en la página de producto. */
@@ -526,6 +539,7 @@
     }
     fila('totals-row', 'Subtotal', fmtPesos(t.subtotal), true);
     if (t.descuentoPago > 0) fila('totals-row', `Descuento por forma de pago (${t.descuentoPct}%)`, '−' + fmtPesos(t.descuentoPago), true);
+    if (t.descuentoRetiro > 0) fila('totals-row', `Descuento por retiro en sucursal (${t.descuentoRetiroPct}%)`, '−' + fmtPesos(t.descuentoRetiro), true);
     if (entrega === 'envio') {
       if (t.envio === 0) fila('totals-row', 'Envío', 'Gratis', true);
       else fila('totals-row', `Envío (${transportista})`, fmtPesos(t.envio), true);
@@ -772,6 +786,27 @@
     return !!zonaDeLocalidad(zonasVigentes, m.provincia, m.localidad);
   }
 
+  /* Localidades con un mayorista activo que NO bloquea su zona: el minorista
+     compra, pero sin la bonificación de zona libre. Sin datos de contacto. */
+  function localidadesConMayorista(mayoristas, zonasVigentes) {
+    const vistas = new Set();
+    return (mayoristas || [])
+      .filter(m => String(m.provincia || '').trim() && String(m.localidad || '').trim()
+        && !mayoristaBloqueaZona(m, zonasVigentes))
+      .map(m => ({ provincia: String(m.provincia).trim(), localidad: String(m.localidad).trim() }))
+      .filter(l => { const k = normZona(l.provincia) + '|' + normZona(l.localidad); if (vistas.has(k)) return false; vistas.add(k); return true; })
+      .sort((a, b) => (a.provincia + '|' + a.localidad).localeCompare(b.provincia + '|' + b.localidad));
+  }
+
+  /* 'bloqueada' (no compra, ve al mayorista) | 'con_mayorista' (compra sin
+     bonificación) | 'libre' (compra con la bonificación de zona libre). */
+  function estadoZona(data, provincia, localidad) {
+    if (zonaDeLocalidad(data && data.zonas_mayoristas, provincia, localidad)) return 'bloqueada';
+    const con = (data && data.localidades_con_mayorista) || [];
+    if (con.some(l => normZona(l.provincia) === normZona(provincia) && normZona(l.localidad) === normZona(localidad))) return 'con_mayorista';
+    return 'libre';
+  }
+
   function zonasDesdeMayoristas(mayoristas, zonasVigentes) {
     return (mayoristas || [])
       .filter(m => String(m.provincia || '').trim() && String(m.localidad || '').trim()
@@ -802,13 +837,13 @@
     textoPedidoWhatsApp, mostrarPedidoPorWhatsApp,
     esperarUbicaciones, initUbicacionSeguro, localidadValida,
     focoEnModal, devolverFoco, atraparFoco,
-    recargoTalle, actualizarRecargosCarrito, descuentoContado, TEXTO_FINANCIACION,
+    recargoTalle, actualizarRecargosCarrito, descuentoContado, descuentoRetiro, TEXTO_FINANCIACION,
     mediosDePago, metodoValido, renderMediosDePago, calcularTotales, renderTotales,
     linkDePago, avisarVenta,
     claveMes, contarEstadistica,
     tieneStockCargado, tallesConStock, tallesVisibles, cargarStockTodo,
     normColor, colorDelCatalogo, productoPorId, codigoArticulo,
     normalizarCelular, mostrarCelular,
-    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas
+    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas, localidadesConMayorista, estadoZona
   });
 })();

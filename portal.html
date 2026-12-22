@@ -518,6 +518,7 @@
         <div class="grid-2">
           <div><label class="lbl">Bonificación zonas libres (%)</label><input type="number" class="inp" data-field="config.minoristas.bonificacion_zonas_libres" min="0" max="99" /></div>
           <div><label class="lbl">Mensaje del descuento</label><input class="inp" data-field="config.minoristas.mensaje_bonificacion" /></div>
+          <div><label class="lbl">Descuento por retiro en sucursal (%)</label><input type="number" class="inp" data-field="config.minoristas.descuento_retiro" min="0" max="20" /></div>
           <div style="grid-column:1/-1;"><label class="lbl">Mensaje cuando la zona tiene mayorista</label><textarea class="inp" rows="2" data-field="config.minoristas.mensaje_zona_con_mayorista"></textarea></div>
         </div>
       </div>
@@ -1133,6 +1134,11 @@ async function publishChanges() {
   if (publicando) return false;
   publicando = true;
   try {
+    const pctRetiro = Number(data && data.config && data.config.minoristas && data.config.minoristas.descuento_retiro) || 0;
+    if (pctRetiro < 0 || pctRetiro > 20) {
+      alert('No se puede publicar: el descuento por retiro en sucursal tiene que estar entre 0% y 20% (tab Minoristas).');
+      return false;
+    }
     const problemasPrecio = validarPreciosAntesDePublicar();
     if (problemasPrecio.length) {
       alert(
@@ -1315,6 +1321,15 @@ function renderZonas() {
     row.append(t, d);
     cont.appendChild(row);
   });
+  const sinBonif = (data && data.localidades_con_mayorista) || [];
+  if (sinBonif.length) {
+    const box = document.createElement('div');
+    box.className = 'msg-info sin-bonif';
+    box.style.marginTop = '16px';
+    box.textContent = 'Con mayorista sin zona bloqueada (los minoristas compran, pero sin la bonificación de zona libre): '
+      + sinBonif.map(l => `${l.localidad}, ${l.provincia}`).join(' · ');
+    cont.appendChild(box);
+  }
   renderAvisoZonas();
 }
 
@@ -3377,12 +3392,22 @@ function diferenciasZonas() {
     else if (antes.get(k) !== may) cambian.push(`${k}: ${antes.get(k)} → ${may}`);
   });
   antes.forEach((may, k) => { if (!despues.has(k)) liberar.push(`${k} (hoy muestra a ${may || 'nadie'})`); });
-  return { bloquear, liberar, cambian };
+  const clave = l => `${l.localidad}, ${l.provincia}`;
+  const sinAntes = new Set(((data && data.localidades_con_mayorista) || []).map(clave));
+  const sinDespues = conMayoristaCalculadas().map(clave);
+  const sinBonif = sinDespues.filter(k => !sinAntes.has(k));
+  const conBonif = [...sinAntes].filter(k => !sinDespues.includes(k) && !despues.has(k));
+  return { bloquear, liberar, cambian, sinBonif, conBonif };
+}
+
+function conMayoristaCalculadas() {
+  return window.CattCore.localidadesConMayorista(mayoristasActivos, (data && data.zonas_mayoristas) || []);
 }
 
 function zonasDesincronizadas() {
   if (!data || !mayoristasCargados) return false;
-  return JSON.stringify(zonasCalculadas()) !== JSON.stringify(data.zonas_mayoristas || []);
+  return JSON.stringify(zonasCalculadas()) !== JSON.stringify(data.zonas_mayoristas || [])
+    || JSON.stringify(conMayoristaCalculadas()) !== JSON.stringify(data.localidades_con_mayorista || []);
 }
 
 function renderAvisoZonas() {
@@ -3401,7 +3426,9 @@ function renderAvisoZonas() {
     const grupos = [
       ['Se bloquean', dif.bloquear],
       ['Se liberan (vuelven a comprar los minoristas)', dif.liberar],
-      ['Cambia el mayorista que se muestra', dif.cambian]
+      ['Cambia el mayorista que se muestra', dif.cambian],
+      ['Compran sin la bonificación de zona libre (tienen mayorista sin zona bloqueada)', dif.sinBonif],
+      ['Recuperan la bonificación de zona libre', dif.conBonif]
     ];
     grupos.forEach(([titulo, items]) => {
       if (!items.length) return;
@@ -3432,6 +3459,7 @@ function publicarZonas() {
       const vigentes = data.zonas_mayoristas || [];
       const sinTilde = mayoristasActivos.filter(m => typeof m.bloqueaZona !== 'boolean');
       const nuevas = zonasCalculadas();
+      const sinBonif = conMayoristaCalculadas();
       if (sinTilde.length) {
         const db = await staffDb();
         const batch = db.batch();
@@ -3440,6 +3468,7 @@ function publicarZonas() {
         await batch.commit();
       }
       data.zonas_mayoristas = nuevas;
+      data.localidades_con_mayorista = sinBonif;
       markDirty();
       renderZonas();
       return await publishChanges();
