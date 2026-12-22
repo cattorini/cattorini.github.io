@@ -162,14 +162,15 @@ test.describe('Planilla: total por talle y filtro por talle @portal', () => {
     await page.locator('.subtab-btn[data-subtab="stock-planilla"]').click();
     await expect(page.locator('#planilla-stock table')).toBeVisible();
   };
-  const pie = (page: Page) => page.locator('#planilla-stock tr.planilla-pie td');
+  const pie = (page: Page) => page.locator('#planilla-stock tr.planilla-pie:not(.sel) td');
+  const pieSel = (page: Page) => page.locator('#planilla-stock tr.planilla-pie.sel td');
   const encabezados = (page: Page) => page.locator('#planilla-stock tr').first().locator('th');
 
   test('la última fila suma cada talle y el total general @portal', async ({ page }) => {
     await abrirPlanilla(page);
     const titulos = await encabezados(page).allTextContents();
-    const iM = titulos.indexOf('M') - 2;   // el pie arranca con una celda que ocupa 3 columnas
-    const iL = titulos.indexOf('L') - 2;
+    const iM = titulos.indexOf('M') - 3;   // el pie arranca con una celda que ocupa 4 columnas (tilde, código, prenda, color)
+    const iL = titulos.indexOf('L') - 3;
     await expect(pie(page).first()).toHaveText('Total por talle');
     await expect(pie(page).nth(iM)).toHaveText('3');   // 3 + 0 + 0
     await expect(pie(page).nth(iL)).toHaveText('7');   // 5 + 2
@@ -179,7 +180,7 @@ test.describe('Planilla: total por talle y filtro por talle @portal', () => {
   test('filtrar por talle muestra las prendas con ese talle cargado, aunque esté en 0 @portal', async ({ page }) => {
     await abrirPlanilla(page);
     await page.locator('#planilla-talle').selectOption('M');
-    await expect(encabezados(page)).toHaveText(['Código', 'Prenda', 'Color', 'M', 'Total']);
+    await expect(encabezados(page)).toHaveText(['', 'Código', 'Prenda', 'Color', 'M', 'Total']);
     const filas = page.locator('#planilla-stock tr:not(:first-child):not(.planilla-pie)');
     await expect(filas).toHaveCount(3);                     // Blanco 3, Negro 0, Celeste 0
     await expect(page.locator('#planilla-stock')).toContainText('Celeste');
@@ -192,6 +193,36 @@ test.describe('Planilla: total por talle y filtro por talle @portal', () => {
     await expect.poll(async () => (await getCollection(page, 'stock'))['2'].variantes.M.Celeste.cantidad).toBe(6);
     await expect(pie(page).nth(1)).toHaveText('9');
     await expect(page.locator('#planilla-talle')).toHaveValue('M');
+  });
+
+  test('tildar prendas muestra el total por talle de las elegidas @portal', async ({ page }) => {
+    await abrirPlanilla(page);
+    const titulos = await encabezados(page).allTextContents();
+    const iM = titulos.indexOf('M') - 3, iL = titulos.indexOf('L') - 3;
+    await expect(pieSel(page)).toHaveCount(0);
+    await page.getByRole('checkbox', { name: /Tildar .* · Blanco/ }).check();
+    await page.getByRole('checkbox', { name: /Tildar .* · Celeste/ }).check();
+    await expect(pieSel(page).first()).toContainText('Total de las 2 seleccionadas');
+    await expect(pieSel(page).nth(iM)).toHaveText('3');   // Blanco M3 + Celeste M0
+    await expect(pieSel(page).nth(iL)).toHaveText('7');   // Blanco L5 + Celeste L2
+    await expect(pieSel(page).last()).toHaveText('10');
+    await expect(pie(page).last()).toHaveText('10');       // el total de todo sigue igual
+    await expect(page.locator('#planilla-stock tr.seleccionada')).toHaveCount(2);
+
+    // la selección se mantiene al filtrar por talle y suma solo lo que se ve
+    await page.locator('#planilla-talle').selectOption('M');
+    await expect(pieSel(page).nth(1)).toHaveText('3');
+    await page.locator('#planilla-talle').selectOption('');
+
+    await pieSel(page).first().getByRole('button', { name: 'Limpiar selección' }).click();
+    await expect(pieSel(page)).toHaveCount(0);
+  });
+
+  test('el tilde del encabezado elige todas las que se ven @portal', async ({ page }) => {
+    await abrirPlanilla(page);
+    await page.getByRole('checkbox', { name: 'Tildar todas las prendas que se ven' }).check();
+    await expect(pieSel(page).first()).toContainText('Total de las 3 seleccionadas');
+    await expect(pieSel(page).last()).toHaveText('10');
   });
 
   test('el filtro por talle funciona con todas las categorías y con el buscador @portal', async ({ page }) => {
