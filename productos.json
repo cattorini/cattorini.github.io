@@ -56,20 +56,73 @@
     {
       "provincia": "Buenos Aires",
       "localidades": [
-        "11 de Septiembre",
-        "Pontevedra",
-        "San Cayetano",
-        "Carmen de Patagones",
-        "9 de Julio",
-        "Laprida",
-        "General La Madrid",
+        "9 de Julio"
+      ],
+      "mayorista": {
+        "nombre": "Calderaro Juan Carlos — Rodolfo Sport",
+        "telefono": "",
+        "whatsapp": "5492317433315",
+        "direccion": "La Rioja 1379 (CP 6500)"
+      }
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidades": [
+        "Carmen de Patagones"
+      ],
+      "mayorista": {
+        "nombre": "Bromzetti y scheffel S.S — Tricot Maragatos",
+        "telefono": "",
+        "whatsapp": "5492920461306",
+        "direccion": "Alsina y DR Barajas (CP 8504)"
+      }
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidades": [
+        "General La Madrid"
+      ],
+      "mayorista": {
+        "nombre": "Castaño Diego — Viejo lobo",
+        "telefono": "",
+        "whatsapp": "2284604527",
+        "direccion": "Mitre 506 (CP 7406)"
+      }
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidades": [
+        "Laprida"
+      ],
+      "mayorista": {
+        "nombre": "Castaño Diego — Viejo lobo",
+        "telefono": "",
+        "whatsapp": "2284604527",
+        "direccion": "San Martin 5594 (CP 7414)"
+      }
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidades": [
         "Mar del Plata"
       ],
       "mayorista": {
-        "nombre": "Karina Piacentini — Celiropa",
-        "telefono": "1122998877",
-        "whatsapp": "",
-        "direccion": "Plaza 543 (CP 1752)"
+        "nombre": "Cuello Mariangeles — Bobbio",
+        "telefono": "",
+        "whatsapp": "2234397394",
+        "direccion": "9 de Julio 9120 (CP 7600)"
+      }
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidades": [
+        "San Cayetano"
+      ],
+      "mayorista": {
+        "nombre": "Bertoldi Aldo Jose — Casa Aldo",
+        "telefono": "",
+        "whatsapp": "5492983440472",
+        "direccion": "Belgrano 271 (CP 7521)"
       }
     },
     {
