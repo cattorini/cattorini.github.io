@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://lfs-pagos.juliancarroccio.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://firestore.googleapis.com https://lfs-pagos.juliancarroccio.workers.dev https://www.facebook.com https://connect.facebook.net; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <!-- Píxel de Meta (ver pixel.js) -->
+  <script src="./pixel.js"></script>
 
   <title>Seguimiento de pedido — Cattorini</title>
   <meta name="description" content="Consultá el estado de tu pedido en Cattorini." />
@@ -514,6 +516,7 @@ function renderPagoOnline(d, code, metodo) {
   }
   box.style.display = 'block';
   document.getElementById('pago-mp-msg').textContent = MENSAJES[estado];
+  if (estado === 'aprobado' && window.CattPixel) window.CattPixel.compra(code, d);
   const btn = document.getElementById('pago-mp-btn');
   btn.style.display = ['', 'iniciado', 'rechazado', 'cancelado', 'vencido'].includes(estado) ? 'inline-block' : 'none';
   btn.onclick = async () => {
@@ -575,8 +578,10 @@ async function init() {
   DATA = await loadData();
   renderMisPedidos();
 
+  /* pixel.js saca ?code= de la URL (para que no llegue a Meta) y lo deja en
+     sessionStorage. */
   const params = new URLSearchParams(window.location.search);
-  const code = params.get('code');
+  const code = params.get('code') || (window.CattPixel ? window.CattPixel.codigoGuardado() : '');
   if (code) {
     document.getElementById('in-code').value = code;
     await cargarPedido(normalizarCodigo(code));

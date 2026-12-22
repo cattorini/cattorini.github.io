@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://firestore.googleapis.com https://lfs-pagos.juliancarroccio.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://www.gstatic.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://www.facebook.com; connect-src 'self' https://firestore.googleapis.com https://lfs-pagos.juliancarroccio.workers.dev https://www.facebook.com https://connect.facebook.net; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <!-- Píxel de Meta (ver pixel.js) -->
+  <script src="./pixel.js"></script>
 
   <title>Tienda Cattorini — Camisas, pantalones y jeans online</title>
   <meta name="description" content="Comprá online camisas, pantalones y jeans de Cattorini. Fabricación argentina, envíos a todo el país por Vía Cargo. Mayorista y minorista." />
@@ -1463,6 +1465,10 @@ function esMayoristaConDatos() {
 
 async function openCart() {
   renderCart();
+  if (window.CattPixel) {
+    const items = getCart();
+    window.CattPixel.iniciarCompra(items, items.reduce((s, i) => s + i.precio * i.qty, 0));
+  }
   const drawer = document.getElementById('drawer');
   drawer.classList.add('open');
   document.getElementById('drawer-back').classList.add('open');
@@ -1970,6 +1976,8 @@ async function enviarPedido() {
   lastSubmit = now;
   saveMyOrderCode(code, code);
   window.CattCore.avisarVenta(code, DATA.config);
+  /* Píxel: con MercadoPago la compra se informa recién con el pago aprobado (seguimiento). */
+  if (metodoPago !== 'mercadopago' && window.CattPixel) window.CattPixel.compra(code, payload);
 
   /* MercadoPago: el pedido ya existe, se paga allá y vuelve a seguimiento. */
   if (metodoPago === 'mercadopago') {

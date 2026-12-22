@@ -135,6 +135,16 @@ export async function setupPage(page: Page, opts: SetupOptions = {}) {
     status: 200, contentType: 'application/json', body: catalogoStr
   }));
 
+  /* 1d-bis) Píxel de Meta: nunca sale a la red. fbevents.js se reemplaza por
+     un script vacío, así los eventos quedan en window.fbq.queue para que los
+     tests los lean. */
+  await page.route(/^https:\/\/(connect\.facebook\.net|www\.facebook\.com)\//, route => {
+    const u = route.request().url();
+    return /fbevents\.js/.test(u)
+      ? route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* fbevents bloqueado por tests */' })
+      : route.fulfill({ status: 204, body: '' });
+  });
+
   /* 1e) Bloquear el Service Worker en tests para evitar cache stale */
   await page.route('**/sw.js', route => route.fulfill({
     status: 200,
