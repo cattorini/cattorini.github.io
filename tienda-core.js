@@ -807,6 +807,21 @@
     return 'libre';
   }
 
+  /* Recalcula la zona del minorista guardada en el navegador contra el
+     catálogo actual. La usa cualquier página que muestre precios: entrar
+     directo a una ficha con un estado viejo ponía la bonificación de más. */
+  function refrescarZonaGuardada(data) {
+    try {
+      if (localStorage.getItem('catt_perfil') !== 'minorista') return null;
+      const lp = localStorage.getItem('catt_localidad') || '';
+      const i = lp.lastIndexOf(',');
+      if (i < 0) return null;
+      const estado = estadoZona(data, lp.slice(i + 1).trim(), lp.slice(0, i).trim());
+      localStorage.setItem('catt_zona_status', estado);
+      return estado;
+    } catch (e) { return null; }
+  }
+
   function zonasDesdeMayoristas(mayoristas, zonasVigentes) {
     return (mayoristas || [])
       .filter(m => String(m.provincia || '').trim() && String(m.localidad || '').trim()
@@ -844,6 +859,6 @@
     tieneStockCargado, tallesConStock, tallesVisibles, cargarStockTodo,
     normColor, colorDelCatalogo, productoPorId, codigoArticulo,
     normalizarCelular, mostrarCelular,
-    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas, localidadesConMayorista, estadoZona
+    zonaDeLocalidad, mayoristaBloqueaZona, zonasDesdeMayoristas, localidadesConMayorista, estadoZona, refrescarZonaGuardada
   });
 })();

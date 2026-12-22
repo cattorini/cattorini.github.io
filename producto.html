@@ -2075,6 +2075,7 @@ function closeConfirm() {
 async function init() {
   DATA = await loadData();
   if (DATA) {
+    window.CattCore.refrescarZonaGuardada(DATA);
     const carrito = getCart();
     if (window.CattCore.actualizarRecargosCarrito(carrito, DATA)) saveCart(carrito);
   }
