@@ -933,7 +933,7 @@
         {
           "id": 23,
           "nombre": "Camisa manga corta Oxford. Azul Francia",
-          "descripcion": "Camisa Cattorini confort manga corta. Color celeste. Oxford 10.0% algodon\nElija su talle y vera colores disponibles.",
+          "descripcion": "Camisa Cattorini confort manga corta. Color celeste. Oxford \nElija su talle y vera colores disponibles.",
           "precio_minorista": 92000,
           "precio_mayorista": 35900,
           "tipo_talle": "camisas confort",
