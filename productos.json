@@ -1610,7 +1610,7 @@
           "id": 4,
           "nombre": "Pantalón Cattorini, Sport Confort elastizado. Gabardina 100 % algodon",
           "descripcion": "Pantalón sport confort de gabardina 100% algodon. Corte chino",
-          "precio_minorista": 55000,
+          "precio_minorista": 89000,
           "precio_mayorista": 33900,
           "talles_disponibles": [
             "38",
@@ -1634,13 +1634,14 @@
             "p4-1791553362361-297n.jpeg"
           ],
           "fabricacion_propia": true,
-          "tipo_talle": "Pantalon confort"
+          "tipo_talle": "Pantalon confort",
+          "fantasias": {}
         },
         {
           "id": 5,
           "nombre": "Pantalón Cattorini de Vestir Alpaca",
           "descripcion": "Pantalon de vestir Alpaca. Sin pinzas\n",
-          "precio_minorista": 77000,
+          "precio_minorista": 85000,
           "precio_mayorista": 33900,
           "talles_disponibles": [
             "38",
@@ -1685,7 +1686,7 @@
           "id": 7,
           "nombre": "Jean Catto's Clásico Recto Azul",
           "descripcion": "Jeans 5 bolsillos.  Slim fit denim elastizado blue.",
-          "precio_minorista": 36000,
+          "precio_minorista": 65000,
           "precio_mayorista": 26900,
           "talles_disponibles": [
             "38",
@@ -1717,13 +1718,14 @@
             "p7-1791558630299-6ltp.jpeg"
           ],
           "fabricacion_propia": true,
-          "tipo_talle": "Jeans Catto's"
+          "tipo_talle": "Jeans Catto's",
+          "fantasias": {}
         },
         {
           "id": 8,
           "nombre": "Jean Cattos",
           "descripcion": "Jean 5 bolsillos Slim fit, denim elastizado lavado intermedio.",
-          "precio_minorista": 36000,
+          "precio_minorista": 65000,
           "precio_mayorista": 26900,
           "talles_disponibles": [
             "38",
@@ -1743,7 +1745,8 @@
             "p8-1791559030263-2hzp.jpeg"
           ],
           "fabricacion_propia": true,
-          "tipo_talle": "Jeans Catto's"
+          "tipo_talle": "Jeans Catto's",
+          "fantasias": {}
         }
       ]
     },
