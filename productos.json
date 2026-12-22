@@ -2004,5 +2004,131 @@
       "nombre": "verde militar",
       "hex": "#285026"
     }
+  ],
+  "localidades_con_mayorista": [
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "25 de Mayo"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Ayacucho"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Bahía Blanca"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Balcarce"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Carlos Casares"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Chascomús"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Ciudad de Buenos Aires"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Coronel Pringles"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Dolores"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "General Alvear"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "General Juan Madariaga"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "General Pinto"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Lobería"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Maipú"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Olavarría"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Quilmes"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Tres Arroyos"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "Verónica"
+    },
+    {
+      "provincia": "Chubut",
+      "localidad": "Esquel"
+    },
+    {
+      "provincia": "Córdoba",
+      "localidad": "Córdoba"
+    },
+    {
+      "provincia": "Córdoba",
+      "localidad": "Río Segundo"
+    },
+    {
+      "provincia": "Entre Ríos",
+      "localidad": "Paraná"
+    },
+    {
+      "provincia": "La Pampa",
+      "localidad": "Eduardo Castex"
+    },
+    {
+      "provincia": "Neuquén",
+      "localidad": "Neuquén"
+    },
+    {
+      "provincia": "Neuquén",
+      "localidad": "Rincón de los Sauces"
+    },
+    {
+      "provincia": "Río Negro",
+      "localidad": "Cipolletti"
+    },
+    {
+      "provincia": "Río Negro",
+      "localidad": "Río Colorado"
+    },
+    {
+      "provincia": "Río Negro",
+      "localidad": "Viedma"
+    },
+    {
+      "provincia": "Río Negro",
+      "localidad": "Villa Regina"
+    },
+    {
+      "provincia": "San Juan",
+      "localidad": "San Juan"
+    },
+    {
+      "provincia": "San Luis",
+      "localidad": "San Luis"
+    }
   ]
 }
