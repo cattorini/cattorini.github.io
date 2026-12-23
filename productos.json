@@ -822,7 +822,10 @@
             "p15-1794230124964-fe0g.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2412"
+          "articulo": "2412",
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "poliester_algodon"
         },
         {
           "id": 16,
@@ -844,7 +847,10 @@
             "p16-1794230479423-89pw.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2417"
+          "articulo": "2417",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 17,
@@ -864,7 +870,10 @@
             "p17-1794230711729-wb29.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2417"
+          "articulo": "2417",
+          "composicion": "poliester_algodon",
+          "tipo_prenda": "sport",
+          "manga": "corta"
         },
         {
           "id": 18,
@@ -886,7 +895,10 @@
             "p18-1794233452722-rfoo.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2413"
+          "articulo": "2413",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 19,
@@ -926,7 +938,10 @@
               "tipo": "raya"
             }
           },
-          "articulo": "2423"
+          "articulo": "2423",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 21,
@@ -959,7 +974,10 @@
               "tipo": "raya"
             }
           },
-          "articulo": "2433"
+          "articulo": "2433",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 22,
@@ -982,7 +1000,10 @@
             "p22-1794235574402-lg6i.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2447"
+          "articulo": "2447",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 23,
@@ -1006,7 +1027,10 @@
             "p23-1794314184820-bfqm.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2431"
+          "articulo": "2431",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 24,
@@ -1036,7 +1060,10 @@
             "p24-1797423285399-wcbx.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2481"
+          "articulo": "2481",
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 27,
@@ -1058,7 +1085,10 @@
             "p27-1794924274057-4r37.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2923"
+          "articulo": "2923",
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "poliester_algodon"
         },
         {
           "id": 28,
@@ -1077,7 +1107,10 @@
             "p28-1794926950931-lb3f.jpeg"
           ],
           "articulo": "2491A",
-          "fantasias": {}
+          "fantasias": {},
+          "composicion": "algodon",
+          "tipo_prenda": "sport",
+          "manga": "corta"
         },
         {
           "id": 30,
@@ -1100,7 +1133,10 @@
             "p30-1795100829775-m10s.jpeg",
             "p30-1795100833761-85eg.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 31,
@@ -1147,7 +1183,10 @@
           "imagenes": [
             "p33-1795707410605-7odq.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "composicion": "poliester_algodon",
+          "tipo_prenda": "vestir",
+          "manga": "larga"
         },
         {
           "id": 34,
@@ -1170,7 +1209,10 @@
             "p34-1796815151608-sp77.jpeg",
             "p34-1796815155818-zwr4.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 35,
@@ -1195,7 +1237,10 @@
             "Marino": {
               "tipo": "raya"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 36,
@@ -1220,7 +1265,10 @@
             "Gris medio": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "composicion": "poliester_algodon",
+          "tipo_prenda": "sport",
+          "manga": "corta"
         },
         {
           "id": 37,
@@ -1248,7 +1296,10 @@
             "Gris medio": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "composicion": "poliester_algodon",
+          "manga": "larga",
+          "tipo_prenda": "sport"
         },
         {
           "id": 38,
