@@ -1331,7 +1331,10 @@
             "Celeste": {
               "tipo": "raya"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 39,
@@ -1355,7 +1358,10 @@
             "p39-1795784149639-2aft.jpeg",
             "p39-1795784153652-vjz2.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "larga"
         },
         {
           "id": 40,
@@ -1382,7 +1388,10 @@
             "Azul Francia": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 41,
@@ -1408,7 +1417,10 @@
             "Rojo": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "composicion": "poliester_algodon",
+          "tipo_prenda": "sport",
+          "manga": "corta"
         },
         {
           "id": 42,
@@ -1437,7 +1449,10 @@
             "Azul Francia": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 43,
@@ -1470,7 +1485,10 @@
             "Marino": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "algodon"
         },
         {
           "id": 44,
@@ -1499,7 +1517,10 @@
             "Celeste": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "composicion": "algodon",
+          "tipo_prenda": "sport",
+          "manga": "corta"
         },
         {
           "id": 45,
@@ -1519,7 +1540,10 @@
           "imagenes": [
             "p45-1796816329962-ts38.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 46,
@@ -1569,7 +1593,10 @@
           "destacado": false,
           "fabricacion_propia": true,
           "imagenes": [],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "vestir",
+          "manga": "larga",
+          "composicion": "algodon"
         },
         {
           "id": 48,
@@ -1596,7 +1623,10 @@
             "Marino": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "algodon"
         },
         {
           "id": 49,
@@ -1617,7 +1647,10 @@
           "imagenes": [
             "p49-1796394384525-4q82.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "algodon"
         },
         {
           "id": 50,
@@ -1637,7 +1670,10 @@
           "imagenes": [
             "p50-1796815713614-0lae.jpeg"
           ],
-          "fantasias": {}
+          "fantasias": {},
+          "tipo_prenda": "sport",
+          "manga": "corta",
+          "composicion": "algodon"
         },
         {
           "id": 51,
@@ -1666,7 +1702,10 @@
             "Verde agua": {
               "tipo": "cuadro"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "algodon",
+          "manga": "corta"
         },
         {
           "id": 52,
@@ -1700,7 +1739,10 @@
             "Blanco": {
               "tipo": "raya"
             }
-          }
+          },
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         }
       ]
     },
@@ -1776,7 +1818,10 @@
           "fabricacion_propia": true,
           "tipo_talle": "Pantalon vestir",
           "fantasias": {},
-          "articulo": "5177"
+          "articulo": "5177",
+          "tipo_prenda": "vestir",
+          "manga": "no_aplica",
+          "composicion": "no_aplica"
         }
       ]
     },
