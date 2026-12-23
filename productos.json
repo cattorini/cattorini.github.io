@@ -115,18 +115,6 @@
       }
     },
     {
-      "provincia": "Buenos Aires",
-      "localidades": [
-        "San Cayetano"
-      ],
-      "mayorista": {
-        "nombre": "Bertoldi Aldo Jose — Casa Aldo",
-        "telefono": "",
-        "whatsapp": "5492983440472",
-        "direccion": "Belgrano 271 (CP 7521)"
-      }
-    },
-    {
       "provincia": "Entre Ríos",
       "localidades": [
         "Villaguay"
@@ -2069,6 +2057,10 @@
     {
       "provincia": "Buenos Aires",
       "localidad": "Quilmes"
+    },
+    {
+      "provincia": "Buenos Aires",
+      "localidad": "San Cayetano"
     },
     {
       "provincia": "Buenos Aires",
