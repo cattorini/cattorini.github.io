@@ -685,7 +685,10 @@
           "fabricacion_propia": true,
           "tipo_talle": "camisas confort",
           "fantasias": {},
-          "articulo": "1101"
+          "articulo": "1101",
+          "tipo_prenda": "vestir",
+          "manga": "larga",
+          "composicion": "poliester_algodon"
         },
         {
           "id": 2,
@@ -718,7 +721,10 @@
           "fabricacion_propia": true,
           "tipo_talle": "camisas confort",
           "fantasias": {},
-          "articulo": "1201"
+          "articulo": "1201",
+          "tipo_prenda": "vestir",
+          "composicion": "poliester_algodon",
+          "manga": "larga"
         },
         {
           "id": 12,
@@ -766,7 +772,10 @@
             "p13-1794229236073-97jd.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2413"
+          "articulo": "2413",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 14,
@@ -787,7 +796,10 @@
             "p14-1794229686676-2gwy.jpeg"
           ],
           "fantasias": {},
-          "articulo": "2421R"
+          "articulo": "2421R",
+          "tipo_prenda": "sport",
+          "composicion": "poliester_algodon",
+          "manga": "corta"
         },
         {
           "id": 15,
